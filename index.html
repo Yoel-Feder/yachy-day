@@ -273,7 +273,7 @@ render();
 <script>
 {
 /* Live sky: real Brooklyn sun times and current weather */
-const LAT=40.6782,LNG=-73.9442,TZ='America/New_York',WKEY='yachy-weather-v1';
+const LAT=40.6782,LNG=-73.9442,TZ='America/New_York',WKEY='yachy-weather-v2';
 const sky=document.getElementById('sky'),cv=document.getElementById('skyc'),cx=cv.getContext('2d'),txt=document.getElementById('txt');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -306,28 +306,54 @@ const CODES={0:['Clear'],1:['Mostly clear'],2:['Partly cloudy'],3:['Cloudy'],45:
  80:['Light showers','rain',.45],81:['Showers','rain',.7],82:['Heavy showers','rain',1],85:['Snow showers','snow',.5],86:['Heavy snow showers','snow',.9],
  95:['Thunderstorm','storm',.85],96:['Thunderstorm, hail','storm',.9],99:['Thunderstorm, hail','storm',1]};
 let wx=null;
-try{const c=JSON.parse(localStorage.getItem(WKEY));if(c&&Date.now()-c.at<3*36e5)wx=c}catch(e){}
+try{const c=JSON.parse(localStorage.getItem(WKEY));if(c&&c.v===2&&Date.now()-c.at<3*36e5)wx=c}catch(e){}
+const getJSON=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw 0;return r.json()};
+const rateKind=(mmh,cold)=>cold?['snow',Math.min(1,.3+mmh/3),mmh<1?'Light snow':mmh<3?'Snow':'Heavy snow']:
+  mmh<.5?['rain',.2,'Drizzle']:mmh<2.5?['rain',.4,'Light rain']:mmh<7.6?['rain',.65,'Rain']:['rain',1,'Heavy rain'];
+/* NWS station reports (what is actually falling near Brooklyn) */
+function readObs(o){
+  const p=o&&o.properties;if(!p||Date.now()-new Date(p.timestamp)>2*36e5)return null;
+  const txt=(p.textDescription||'')+' '+(p.presentWeather||[]).map(w=>(w.intensity||'')+' '+(w.weather||'')).join(' ');
+  const t=txt.toLowerCase(),heavy=/heavy/.test(t),light=/light/.test(t);
+  let r=null;
+  if(/thunder/.test(t))r=['storm',heavy?1:.85];
+  else if(/snow|sleet|ice pellets/.test(t))r=['snow',heavy?1:light?.35:.6];
+  else if(/drizzle/.test(t))r=['rain',heavy?.35:light?.15:.25];
+  else if(/rain|shower/.test(t))r=['rain',heavy?1:light?.4:.65];
+  else if(/fog|mist|haze/.test(t))r=['fog',.5];
+  const tc=p.temperature&&p.temperature.value;
+  return {kind:r&&r[0],inten:r?r[1]:0,label:(p.textDescription||'').toLowerCase().replace(/^./,c=>c.toUpperCase()),temp:tc==null?null:Math.round(tc*9/5+32)};
+}
 async function getWeather(){
-  try{
-    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LNG}&current=temperature_2m,weather_code,cloud_cover,precipitation,wind_speed_10m&temperature_unit=fahrenheit&timezone=America%2FNew_York`);
-    if(!r.ok)throw 0;
-    const j=await r.json(),c=j.current;
-    wx={at:Date.now(),temp:Math.round(c.temperature_2m),code:c.weather_code,cloud:c.cloud_cover,mm:c.precipitation||0,wind:c.wind_speed_10m||0};
-    try{localStorage.setItem(WKEY,JSON.stringify(wx))}catch(e){}
-  }catch(e){}
+  const om=getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LNG}&current=temperature_2m,weather_code,cloud_cover,precipitation,rain,showers,snowfall,wind_speed_10m&minutely_15=precipitation,snowfall&past_minutely_15=1&forecast_minutely_15=2&temperature_unit=fahrenheit&timezone=America%2FNew_York`).catch(()=>null);
+  const st=['KJFK','KNYC','KLGA'].map(s=>getJSON(`https://api.weather.gov/stations/${s}/observations/latest`).then(readObs).catch(()=>null));
+  const [o,...obs]=await Promise.all([om,...st]);
+  const cand=[];let temp=null,cl=null,wd=0;
+  if(o&&o.current){
+    const c=o.current,k=CODES[c.weather_code]||['Cloudy'];temp=Math.round(c.temperature_2m);cl=c.cloud_cover;wd=c.wind_speed_10m||0;
+    cand.push({kind:k[1]||null,inten:k[2]||0,label:k[0]});
+    const m=(o.minutely_15&&o.minutely_15.precipitation)||[];
+    const mmh=Math.max(c.precipitation||0,(c.rain||0)+(c.showers||0),...m.filter(x=>x!=null).map(x=>x*4));
+    if(mmh>=.1){const [kk,ii,ll]=rateKind(mmh,temp<=33);cand.push({kind:kk,inten:ii,label:ll})}
+  }
+  for(const b of obs)if(b){cand.push(b);if(temp==null&&b.temp!=null)temp=b.temp}
+  if(!cand.length&&temp==null){applyWeather();return}
+  /* precipitation wins over "cloudy" when any source sees it; strongest report wins */
+  const wet=cand.filter(c=>c.kind&&c.kind!=='fog').sort((a,b)=>b.inten-a.inten)[0];
+  const best=wet||cand.find(c=>c.kind==='fog')||cand[0]||{kind:null,inten:0,label:''};
+  wx={v:2,at:Date.now(),temp,cloud:cl??(wet?100:40),wind:wd,kind:best.kind||null,inten:best.inten||0,label:best.label||'Cloudy'};
+  try{localStorage.setItem(WKEY,JSON.stringify(wx))}catch(e){}
   applyWeather();
 }
 let kind=null,inten=0,cloud=20,wind=0;
 function applyWeather(){
   const pill=document.getElementById('wx');
   if(!wx){pill.hidden=true;kind=null;inten=0;cloud=20;wind=0;return}
-  const c=CODES[wx.code]||['Cloudy'];
-  kind=c[1]||null;inten=c[2]||0;
-  if(kind==='rain'||kind==='storm')inten=Math.max(inten,Math.min(1,wx.mm/4));
-  cloud=Math.max(wx.cloud??20,kind&&kind!=='fog'?85:0);wind=wx.wind;
+  kind=wx.kind;inten=wx.inten;wind=wx.wind;
+  cloud=Math.max(wx.cloud??20,kind&&kind!=='fog'?85:0);
   pill.hidden=false;
-  document.getElementById('wxt').textContent=wx.temp+'°';
-  document.getElementById('wxd').textContent=c[0];
+  document.getElementById('wxt').textContent=wx.temp==null?'':wx.temp+'°';
+  document.getElementById('wxd').textContent=wx.label;
   document.getElementById('wxi').innerHTML=icon();
   makeDrops();
 }
@@ -473,9 +499,9 @@ let fr=0;
 function loop(ts){if(document.hidden){fr=0;return}if(ts-last>=30)draw(ts);fr=requestAnimationFrame(loop)}
 function start(){if(reduce){draw(performance.now());return}if(!fr)fr=requestAnimationFrame(loop)}
 const ro=new ResizeObserver(()=>{layout();draw(performance.now())});ro.observe(sky);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){start();if(!wx||Date.now()-wx.at>9e5)getWeather()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){start();if(!wx||Date.now()-wx.at>3e5)getWeather()}});
 setInterval(()=>{sunLine();if(reduce)draw(performance.now())},60000);
-setInterval(getWeather,15*6e4);
+setInterval(getWeather,10*6e4);
 layout();applyWeather();sunLine();start();getWeather();
 }
 </script>
