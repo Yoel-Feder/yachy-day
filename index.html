@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fff6ef,#1b1419);--card:light-dark(#ffffff,#281d25);--ink:light-dark(#3b2430,#fff0ea);--soft:light-dark(#9a7c86,#c7aab2);
@@ -123,6 +123,35 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .bounce{animation:bnc .45s cubic-bezier(.34,1.8,.64,1)}
 @keyframes bnc{40%{transform:scale(1.15) rotate(-6deg)}}
 @media(max-width:560px){.bottle{width:84px}.wbody{flex-basis:200px}.wb{font-size:17px;padding:0 10px}.big{font-size:38px}}
+.read{margin-top:14px;min-height:58px;border-radius:20px;background:linear-gradient(180deg,#ffd75e,#f5b800);color:#5a3a00;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 10px 20px -10px #d49a00,0 -3px 0 rgba(0,0,0,.07) inset}
+.read:active{transform:scale(.97)}
+.books{margin-top:10px;display:flex;align-items:center;gap:8px}
+.books svg{width:22px;height:22px;flex:none}
+.reader{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column}
+.reader[hidden]{display:none}
+.rbar{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 12px) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));background:var(--card);box-shadow:0 6px 20px -12px var(--sh)}
+.rbar .grow b{display:block;font-family:Fredoka;font-size:24px;font-weight:600;line-height:1.1}
+.rbar .grow span{color:var(--soft);font-size:15px}
+.rx{width:48px;height:48px;border-radius:50%;background:var(--line);display:grid;place-items:center;flex:none}
+.rx svg{width:22px;height:22px}
+.heb{font-family:'Frank Ruhl Libre',serif;font-size:30px;color:var(--coral);font-weight:700}
+.rbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:22px max(20px,env(safe-area-inset-right)) 30px max(20px,env(safe-area-inset-left))}
+.verses{max-width:720px;margin:auto;font-family:'Frank Ruhl Libre','Times New Roman',serif;font-size:clamp(24px,3.6vw,30px);line-height:1.85;font-weight:500;-webkit-user-select:text;user-select:text}
+.verses p{margin:0 0 .5em}
+.vn{display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;margin-inline-end:.35em;border-radius:99px;background:light-dark(#fff1c4,#4a3a12);color:light-dark(#a06c00,#ffd75e);font-size:.55em;font-weight:700;vertical-align:.35em;padding:0 .3em}
+.rmsg{max-width:720px;margin:30px auto;text-align:center;color:var(--soft)}
+.rmsg button{margin-top:14px;background:var(--coral);color:#fff;border-radius:18px;min-height:52px;padding:0 26px;font-weight:800}
+.rfoot{padding:12px max(16px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:var(--card);box-shadow:0 -6px 20px -12px var(--sh)}
+.rdone{display:block;width:100%;max-width:720px;margin:auto;min-height:62px;border-radius:22px;background:linear-gradient(180deg,#ff8a7a,#ff6f61);color:#fff;font-size:20px;font-weight:800;box-shadow:0 10px 20px -10px var(--coral)}
+.rdone:disabled{opacity:.5}
+.rtoast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px;font-size:16px;z-index:9;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.rtoast.show{opacity:1}
+.full{grid-column:1/-1}
+.remind{flex-direction:row!important;align-items:center;gap:16px;flex-wrap:wrap}
+.remind .grow{flex:1 1 240px}
+.rbtn{min-height:56px;padding:0 24px;border-radius:20px;background:linear-gradient(180deg,#c3abff,#9f7ff5);color:#fff;font-size:18px;font-weight:800;box-shadow:0 10px 20px -10px #8c6bf0}
+.rbtn:disabled{opacity:.6}
+.ron{display:flex;align-items:center;gap:8px;color:#8c6bf0;font-weight:800}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -142,6 +171,13 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 </section>
 <main id="app"></main>
 <canvas id="fx"></canvas>
+<div class="reader" id="reader" hidden role="dialog" aria-modal="true" aria-labelledby="rNum">
+  <div class="rbar"><button class="rx" id="rClose" aria-label="Close Tehillim"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <div class="grow"><b id="rNum">Kapitel 1</b><span id="rSub"></span></div><span class="heb" id="rHeb" lang="he"></span></div>
+  <div class="rbody" id="rBody"></div>
+  <div class="rfoot"><button class="rdone" id="rDone">Done, next kapitel</button></div>
+</div>
+<div class="rtoast" id="rToast" role="status"></div>
 <div class="party" id="party" role="dialog" aria-modal="true"><div>
   <svg viewBox="-80 -80 160 160" aria-hidden="true"><g fill="#ffe57a"><rect x="-6" y="-78" width="12" height="22" rx="6"/><rect x="-6" y="-78" width="12" height="22" rx="6" transform="rotate(45)"/><rect x="-6" y="-78" width="12" height="22" rx="6" transform="rotate(90)"/><rect x="-6" y="-78" width="12" height="22" rx="6" transform="rotate(135)"/><rect x="-6" y="-78" width="12" height="22" rx="6" transform="rotate(180)"/><rect x="-6" y="-78" width="12" height="22" rx="6" transform="rotate(225)"/><rect x="-6" y="-78" width="12" height="22" rx="6" transform="rotate(270)"/><rect x="-6" y="-78" width="12" height="22" rx="6" transform="rotate(315)"/></g><circle r="46" fill="#ffd75e"/><path d="M-24 -6 q6 -8 12 0 M12 -6 q6 -8 12 0" fill="none" stroke="#7a3b1c" stroke-width="5" stroke-linecap="round"/><circle cx="-28" cy="12" r="8" fill="#ff8f7a" opacity=".6"/><circle cx="28" cy="12" r="8" fill="#ff8f7a" opacity=".6"/><path d="M-16 10 Q0 30 16 10Z" fill="#7a3b1c"/></svg>
   <h3>All done today!</h3><p id="partyMsg">Amazing job, Yachy.</p><button id="partyClose">Yay!</button>
@@ -163,7 +199,9 @@ const DAVEN=[['brachos','Brachos'],['shema','Shema'],['shemoneh','Shemoneh Esrei
 
 let store={days:{}};
 try{const r=localStorage.getItem(KEY);if(r)store=JSON.parse(r)||store;if(!store.days)store.days={}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+if(!store.teh)store.teh={pos:1,books:0};
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const save=()=>{persist();if(window.yachySync)window.yachySync()};
 const pad=n=>String(n).padStart(2,'0');
 const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 let today=keyOf(new Date());
@@ -209,8 +247,10 @@ function render(){
     taskCard('wake',d)+taskCard('up',d)+
     `<div class="card med ${davenN===3?'on':''}" style="--tint:${TINT.daven}"><div class="top"><span class="art">${ART.daven}</span><span class="grow"><h2>Daven</h2><span class="s">${davenN===3?'All done!':davenN+' of 3'}</span></span></div>
       <div class="chips">${DAVEN.map(([k,l])=>`<button class="chip ${d.daven[k]?'on':''}" data-daven="${k}" aria-pressed="${!!d.daven[k]}"><span class="tick">${CHECK}</span>${l}</button>`).join('')}</div></div>`+
-    `<div class="card med ${d.tehillim>=5?'on':''}" style="--tint:${TINT.tehillim}"><div class="top"><span class="art">${ART.tehillim}</span><span class="grow"><h2>5 kapitlach Tehillim</h2><span class="s">${d.tehillim>=5?'All 5 said!':`${d.tehillim} of 5 · tap after each one`}</span></span></div>
-      <div class="beads">${[1,2,3,4,5].map(n=>`<button class="bead ${d.tehillim>=n?'on':''}" data-teh="${n}" aria-label="Kapitel ${n}">${n}</button>`).join('')}</div></div>`+
+    `<div class="card med ${d.tehillim>=5?'on':''}" style="--tint:${TINT.tehillim}"><div class="top"><span class="art">${ART.tehillim}</span><span class="grow"><h2>5 kapitlach Tehillim</h2><span class="s">${d.tehillim>=5?'All 5 said!':`${d.tehillim} of 5 today`}</span></span></div>
+      <div class="beads">${[1,2,3,4,5].map(n=>`<button class="bead ${d.tehillim>=n?'on':''}" data-teh="${n}" aria-label="Kapitel ${n}">${n}</button>`).join('')}</div>
+      <button class="read" data-read="1"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 6c-2.5-1.8-6-2.2-9-1.5v14c3-.7 6.5-.3 9 1.5 2.5-1.8 6-2.2 9-1.5v-14c-3-.7-6.5-.3-9 1.5zM12 6v14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>Open Tehillim · Kapitel ${store.teh.pos}</button>
+      ${store.teh.books?`<span class="s books"><svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="#ffc53d" stroke="#e0a000" stroke-width="1.5" stroke-linejoin="round"/></svg>Finished all of Sefer Tehillim ${store.teh.books} ${store.teh.books===1?'time':'times'}</span>`:''}</div>`+
     taskCard('mom',d)+taskCard('dad',d)+
     `<div class="card wide water ${d.water>=GOAL?'on':''}" style="--tint:${TINT.water}">
       <div class="bottle"><svg viewBox="0 0 120 190" aria-hidden="true">
@@ -231,7 +271,7 @@ function render(){
         <span class="s">${d.water>=GOAL?'Goal reached! So refreshing.':`${GOAL-d.water} oz to go`}</span>
         <div class="wbtns"><button class="wb" data-water="8">+ Cup (8 oz)</button><button class="wb" data-water="4">+ Sip (4 oz)</button><button class="wb ghost" data-water="-4" aria-label="Undo 4 ounces">Undo</button></div></div></div>`+
     `<div class="card wide week"><div class="top"><span class="grow"><h2>This week</h2><span class="s">A gold star for every day all 7 are done</span></span></div>
-      <div class="days">${week.map(x=>{const k=keyOf(x);return `<div class="${k===today?'today':''}">${star(score(store.days[k]))}<span>${k===today?'Today':x.toLocaleDateString('en-US',{weekday:'short'})}</span></div>`}).join('')}</div></div>`;
+      <div class="days">${week.map(x=>{const k=keyOf(x);return `<div class="${k===today?'today':''}">${star(score(store.days[k]))}<span>${k===today?'Today':x.toLocaleDateString('en-US',{weekday:'short'})}</span></div>`}).join('')}</div></div>`+(window.yachyRemindCard?window.yachyRemindCard():'');
 
   const sc=score(d), p=sc/TASKS;
   document.getElementById('count').textContent=sc;
@@ -264,7 +304,7 @@ function step(){
 
 function change(fn,el,sel){
   const before=score(day()),r=el.getBoundingClientRect(),wasOn=el.classList.contains('on');
-  fn(day());save();render();
+  fn(day());day().u=Date.now();save();render();
   const after=score(day()),again=sel&&document.querySelector(sel);
   if(again&&!wasOn)again.classList.add('bounce');
   if(!wasOn&&!reduce&&!el.classList.contains('ghost'))burst(r.left+r.width/2,r.top+r.height/2,after>before?34:12,after>before?9:5);
@@ -281,9 +321,65 @@ document.getElementById('app').addEventListener('click',e=>{
   if(b.dataset.task){const id=b.dataset.task;change(d=>{d.done[id]=!d.done[id];d.at[id]=d.done[id]?stamp():null},b,`[data-task="${id}"] .art`)}
   else if(b.dataset.daven){const k=b.dataset.daven;change(d=>{d.daven[k]=!d.daven[k]},b,`[data-daven="${k}"] .tick`)}
   else if(b.dataset.teh){const n=+b.dataset.teh;change(d=>{d.tehillim=d.tehillim===n?n-1:n},b,`[data-teh="${n}"]`)}
+  else if(b.dataset.read)openReader();
+  else if(b.dataset.remind){if(window.yachyRemindTap)window.yachyRemindTap()}
   else if(b.dataset.water){const v=+b.dataset.water;change(d=>{d.water=Math.max(0,d.water+v)},b,v>0?'.bottle':null)}
 });
 document.getElementById('partyClose').addEventListener('click',()=>document.getElementById('party').classList.remove('show'));
+
+/* Tehillim reader: always opens at the next kapitel in order */
+const HEBN=n=>{const o=[[100,'ק'],[90,'צ'],[80,'פ'],[70,'ע'],[60,'ס'],[50,'נ'],[40,'מ'],[30,'ל'],[20,'כ'],[10,'י'],[9,'ט'],[8,'ח'],[7,'ז'],[6,'ו'],[5,'ה'],[4,'ד'],[3,'ג'],[2,'ב'],[1,'א']];let r='';
+  if(n%100===15||n%100===16){r=n>=100?'ק':'';return r+(n%100===15?'טו':'טז')}for(const [v,c] of o)while(n>=v){r+=c;n-=v}return r};
+const clean=t=>String(t).replace(/<[^>]+>/g,'').replace(/&nbsp;|&thinsp;/g,' ').replace(/&[a-z#0-9]+;/gi,'').replace(/\{[פס]\}/g,'').replace(/[֑-ֽ֯׀]/g,'').replace(/\s+/g,' ').trim();
+const TKEY=n=>'yachy-teh-'+n;
+async function kapitel(n){
+  try{const c=localStorage.getItem(TKEY(n));if(c)return JSON.parse(c)}catch(e){}
+  let v=null;
+  try{const r=await fetch(`https://www.sefaria.org/api/v3/texts/Psalms.${n}?version=hebrew&return_format=text_only`);if(r.ok){const j=await r.json();v=j.versions&&j.versions[0]&&j.versions[0].text}}catch(e){}
+  if(!v||!v.length){try{const r=await fetch(`https://www.sefaria.org/api/texts/Psalms.${n}?context=0&commentary=0`);if(r.ok){const j=await r.json();v=j.he}}catch(e){}}
+  if(!v||!v.length)throw new Error('load');
+  v=v.map(clean).filter(Boolean);
+  try{localStorage.setItem(TKEY(n),JSON.stringify(v))}catch(e){}
+  return v;
+}
+const reader=document.getElementById('reader'),rBody=document.getElementById('rBody'),rDone=document.getElementById('rDone');
+const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let showing=0;
+async function showKapitel(){
+  const n=store.teh.pos;showing=n;
+  document.getElementById('rNum').textContent='Kapitel '+n;
+  document.getElementById('rHeb').textContent=HEBN(n);
+  const t=day().tehillim;
+  document.getElementById('rSub').textContent=(t>=5?'All 5 done today':t+' of 5 today')+(store.teh.books?' · Sefer finished '+store.teh.books+'×':'')+' · '+n+' of 150';
+  rDone.textContent=n===150?'Done, finish the Sefer!':'Done, next kapitel';
+  rDone.disabled=true;rBody.scrollTop=0;
+  rBody.innerHTML='<p class="rmsg">Loading kapitel '+n+'…</p>';
+  try{
+    const v=await kapitel(n);if(showing!==n)return;
+    rBody.innerHTML='<div class="verses" dir="rtl" lang="he">'+v.map((x,i)=>`<p><span class="vn">${HEBN(i+1)}</span>${esc(x)}</p>`).join('')+'</div>';
+    rDone.disabled=false;
+    for(let k=1;k<=3;k++)kapitel(n%150+k>150?n%150+k-150:n%150+k).catch(()=>{});
+  }catch(e){
+    if(showing!==n)return;
+    rBody.innerHTML='<div class="rmsg">Couldn\'t load this kapitel. Check the internet connection.<br><button id="rRetry">Try again</button></div>';
+    document.getElementById('rRetry').onclick=showKapitel;
+  }
+}
+function openReader(){reader.hidden=false;document.body.style.overflow='hidden';showKapitel()}
+function closeReader(){reader.hidden=true;document.body.style.overflow='';render()}
+function toast(m){const t=document.getElementById('rToast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2600)}
+document.getElementById('rClose').addEventListener('click',closeReader);
+rDone.addEventListener('click',()=>{
+  const before=day().tehillim;
+  change(d=>{d.tehillim=Math.min(5,(d.tehillim||0)+1)},rDone,null);
+  const t=store.teh;
+  if(t.pos>=150){t.pos=1;t.books=(t.books||0)+1;day().tehBooks=t.books;persist();
+    toast('Mazel tov! You finished all of Sefer Tehillim!');burst(innerWidth/2,innerHeight*.4,160,17)}
+  else{t.pos++;persist();if(before===4)toast('5 kapitlach done today! You can keep going.');else toast('Kapitel done!')}
+  day().tehPos=t.pos;persist();
+  showKapitel();
+});
+window.yachyAPI={store,key:()=>today,day:()=>day(),render,persist};
 
 function tick(){today=keyOf(new Date());render()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
@@ -522,6 +618,85 @@ setInterval(()=>{sunLine();if(reduce)draw(performance.now())},60000);
 setInterval(getWeather,10*6e4);
 layout();applyWeather();sunLine();start();getWeather();
 }
+</script>
+<script>
+(()=>{
+/* Online backup of each day (for the reminder service) and push reminders */
+const SB='https://rrvdvsyxtrsioxzuoiug.supabase.co',PK='sb_publishable_tP1bXMxqnSorhSO4WXkukA_Zgvy9v5r';
+const VAPID='BLWZ1MPW9cN3vqtPXG5R85oCePa7F-MCFxs1jtTwpD-vu9xDH8IrBXa-5hErBK3CfSy5ufuDQFitRuMH0sbBSA4';
+const API=window.yachyAPI;if(!API)return;
+const H={apikey:PK,'Content-Type':'application/json'};
+
+/* sync */
+let timer=0,dirty=false;
+async function push(){
+  const k=API.key(),d=API.store.days[k];if(!d)return;
+  try{
+    const r=await fetch(SB+'/rest/v1/daily_progress',{method:'POST',headers:{...H,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({day:k,data:d,updated_at:new Date().toISOString()})});
+    dirty=!r.ok;
+  }catch(e){dirty=true}
+}
+window.yachySync=()=>{dirty=true;clearTimeout(timer);timer=setTimeout(push,700)};
+async function pull(){
+  const k=API.key();
+  try{
+    const r=await fetch(`${SB}/rest/v1/daily_progress?day=eq.${k}&select=data`,{headers:{apikey:PK}});
+    if(!r.ok)return;
+    const row=(await r.json())[0],local=API.store.days[k];
+    if(row&&row.data&&(row.data.u||0)>((local&&local.u)||0)){API.store.days[k]=row.data;API.persist();API.render()}
+    else if(local&&(!row||((local.u||0)>((row.data&&row.data.u)||0))))push();
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){dirty?push():pull()}});
+addEventListener('online',()=>{if(dirty)push()});
+
+/* service worker */
+let reg=null;
+const swOK='serviceWorker' in navigator;
+if(swOK)navigator.serviceWorker.register('sw.js',{scope:'./'}).then(r=>{reg=r;check()}).catch(()=>{});
+
+/* reminders */
+const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let state='off',err='';
+const b64=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+const postSub=sub=>fetch(SB+'/rest/v1/push_subscriptions',{method:'POST',headers:{...H,Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({endpoint:sub.endpoint,subscription:sub.toJSON()})}).then(r=>{if(!r.ok&&r.status!==409)throw new Error('save')});
+function supported(){return swOK&&'PushManager' in window&&'Notification' in window}
+async function check(){
+  if(!supported())state=ios&&!standalone?'home':'unsupported';
+  else if(Notification.permission==='denied')state='blocked';
+  else if(Notification.permission==='granted'&&reg){
+    const sub=await reg.pushManager.getSubscription().catch(()=>null);
+    if(sub){state='on';postSub(sub).catch(()=>{})}else state='off';
+  }else state='off';
+  API.render();
+}
+window.yachyRemindTap=async()=>{
+  if(!supported()){check();return}
+  err='';state='busy';API.render();
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){state=perm==='denied'?'blocked':'off';API.render();return}
+    const r=reg||await navigator.serviceWorker.ready;
+    const sub=await r.pushManager.getSubscription()||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(VAPID)});
+    await postSub(sub);state='on';
+  }catch(e){state='off';err='That didn\'t work. Check the internet and try again.'}
+  API.render();
+};
+const BELL='<svg viewBox="0 0 64 64"><path d="M32 8a4 4 0 0 1 4 4v2c8 2 13 9 13 18v10l5 6H10l5-6V32c0-9 5-16 13-18v-2a4 4 0 0 1 4-4z" fill="#b79cff"/><path d="M25 52a7 7 0 0 0 14 0z" fill="#ff8fb1"/><circle cx="46" cy="16" r="7" fill="#ff6f61"/><path d="M22 30c0-5 3-8 7-9" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".7"/></svg>';
+const MSG={
+  off:'A gentle reminder at 9 am, 1 pm and 7 pm with what\'s left. No reminder when everything is done.',
+  busy:'Turning on reminders…',
+  on:'Reminders are on for 9 am, 1 pm and 7 pm.',
+  home:'To get reminders, add this app to the Home Screen first (Share, then Add to Home Screen) and open it from there.',
+  blocked:'Notifications are turned off for this app. Turn them on in Settings, then Notifications, then My Day.',
+  unsupported:'This browser can\'t show reminders. Open the app from the iPad Home Screen.'};
+window.yachyRemindCard=()=>`<div class="card full remind ${state==='on'?'on':''}" style="--tint:light-dark(#efe7ff,#352a52)"><span class="art">${BELL}</span>
+  <span class="grow"><h2>Reminders</h2><span class="s">${err||MSG[state]}</span></span>
+  ${state==='on'?'<span class="ron"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#b79cff"/><path d="M6.5 12.5l3.5 3.5 7.5-8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>On</span>'
+   :state==='off'||state==='busy'?`<button class="rbtn" data-remind="1" ${state==='busy'?'disabled':''}>Turn on reminders</button>`:''}</div>`;
+check();pull();
+})();
 </script>
 </body>
 </html>
