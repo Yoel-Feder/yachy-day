@@ -28,22 +28,37 @@ h1,h2,.t,.big{font-family:Fredoka,Nunito,sans-serif}
 
 .sky{position:relative;overflow:hidden;color:#fff;background:#4aa3f0}
 #skyc{position:absolute;inset:0;width:100%;height:100%;display:block}
-.head{position:relative;max-width:1100px;margin:auto;min-height:340px;padding:calc(env(safe-area-inset-top) + 26px) max(22px,env(safe-area-inset-right)) 70px max(22px,env(safe-area-inset-left))}
+.head{position:relative;max-width:1100px;margin:auto;min-height:270px;padding:calc(env(safe-area-inset-top) + 28px) max(24px,env(safe-area-inset-right)) 80px max(24px,env(safe-area-inset-left))}
 .txt{width:fit-content;max-width:100%}
-@media(max-width:760px){.head{min-height:0;padding-bottom:200px}}
-h1{font-size:clamp(34px,6vw,54px);line-height:1.02;margin:0;font-weight:700;text-shadow:0 2px 16px rgba(30,20,60,.35)}
+@media(max-width:560px){.head{min-height:0;padding-bottom:170px}}
+.hello{margin:0;font-size:20px;text-shadow:0 1px 10px rgba(30,20,60,.4)}
+h1{font-size:clamp(46px,8vw,64px);line-height:1;margin:2px 0 0;font-weight:700;text-shadow:0 2px 16px rgba(30,20,60,.35)}
 .date{margin-top:8px;font-size:17px;text-shadow:0 1px 10px rgba(30,20,60,.45)}
-.pills{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
-.pill{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.26);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1.5px solid rgba(255,255,255,.5);border-radius:99px;padding:6px 16px 6px 6px;font-size:16px;box-shadow:0 8px 20px -10px rgba(30,20,60,.45);text-shadow:0 1px 6px rgba(30,20,60,.3)}
-.pill[hidden]{display:none}
-.pill i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;flex:none}
-.pill i svg{width:24px;height:24px}
-.pill b{font-family:Fredoka;font-size:20px;font-weight:600}
+.sum{position:relative;z-index:2;max-width:1068px;margin:-40px max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));background:var(--card);border-radius:28px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));box-shadow:0 1px 0 light-dark(#fff,#3a2b35) inset,0 18px 40px -18px var(--sh),0 3px 8px -3px var(--sh)}
+@media(min-width:1100px){.sum{margin-inline:auto}}
+.seg{display:flex;align-items:center;gap:12px;padding:16px 18px}
+.seg+.seg{border-inline-start:2px solid var(--line)}
+.seg>div>span{display:block;color:var(--soft);font-size:14px;line-height:1.25}
+.n{font-family:Fredoka;font-size:22px;font-weight:600;line-height:1.1;display:block}
+.n small{font-size:15px;font-weight:600;color:var(--soft)}
+.ring{position:relative;width:56px;height:56px;flex:none}
+.ring svg{width:100%;height:100%}
+#arc{transition:stroke-dashoffset .6s cubic-bezier(.34,1.3,.64,1)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:Fredoka;font-size:20px;font-weight:600}
+.ic{flex:none;width:52px;height:52px;border-radius:18px;display:grid;place-items:center;background:light-dark(#fff1e6,#3a2a22)}
+.ic.wx{background:light-dark(#e6f3ff,#1d2a3c)}
+.ic svg{width:34px;height:34px}
+@media(max-width:560px){.seg{flex-direction:column;text-align:center;gap:6px;padding:14px 6px}.ring,.ic{width:46px;height:46px}.n{font-size:18px}.n small{display:block}}
 
-main{max-width:1100px;margin:-24px auto 0;position:relative;padding:0 max(16px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
+main{max-width:1100px;margin:16px auto 0;position:relative;padding:0 max(16px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(min-width:1000px){main{grid-template-columns:repeat(4,minmax(0,1fr))}.med{grid-column:span 2}}
+@media(max-width:640px){.med{grid-column:1/-1}}
 .card{background:var(--card);border-radius:30px;padding:16px;box-shadow:0 1px 0 light-dark(#fff,#3a2b35) inset,0 16px 34px -18px var(--sh),0 3px 8px -3px var(--sh);transition:transform .2s,background .35s}
 .wide{grid-column:1/-1}
-.task{display:flex;align-items:center;gap:16px;width:100%;text-align:start;min-height:104px}
+@media(min-width:1000px){.wide{grid-column:span 2}}
+.card{display:flex;flex-direction:column}
+.task{display:flex;flex-direction:column;justify-content:space-between;gap:18px;width:100%;text-align:start;min-height:168px}
+.row{display:flex;justify-content:space-between;align-items:flex-start;width:100%}
 button.card:active{transform:scale(.97)}
 .art{flex:none;width:72px;height:72px;border-radius:24px;display:grid;place-items:center;background:var(--tint);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
 .art svg{width:52px;height:52px}
@@ -52,13 +67,14 @@ button.card:active{transform:scale(.97)}
 .grow{flex:1}
 .tick{flex:none;width:52px;height:52px;border-radius:50%;border:3.5px dashed var(--line);display:grid;place-items:center;transition:all .3s cubic-bezier(.34,1.56,.64,1)}
 .tick svg{width:28px;height:28px;transform:scale(0);transition:transform .35s cubic-bezier(.34,1.8,.64,1)}
-.on>.tick,.tick.on,.chip.on .tick{border:0;background:var(--coral);box-shadow:0 6px 14px -4px var(--coral)}
-.on>.tick svg,.chip.on .tick svg{transform:scale(1)}
+.on .row>.tick,.tick.on,.chip.on .tick{border:0;background:var(--coral);box-shadow:0 6px 14px -4px var(--coral)}
+.on .row>.tick svg,.chip.on .tick svg{transform:scale(1)}
 .card.on{background:linear-gradient(135deg,var(--tint),var(--card) 90%)}
 .on .art{transform:rotate(-8deg) scale(1.06)}
 .top{display:flex;align-items:center;gap:16px;margin-bottom:14px}
 h2{font-size:24px;font-weight:600;margin:0;line-height:1.1}
 
+.chips,.beads{flex:1;align-content:center}
 .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .chip{border-radius:22px;background:light-dark(#f8f3ff,#30243a);padding:14px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:16px;line-height:1.15;text-align:center;min-height:112px;transition:background .3s,transform .15s}
 .chip:active,.bead:active,.wb:active{transform:scale(.92)}
@@ -67,11 +83,11 @@ h2{font-size:24px;font-weight:600;margin:0;line-height:1.1}
 .chip.on .tick{background:var(--lilac);box-shadow:0 6px 14px -4px var(--lilac)}
 
 .beads{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-.bead{aspect-ratio:1;border-radius:50%;background:light-dark(#fff4d6,#3b311c);font-family:Fredoka;font-size:26px;font-weight:600;color:#c98a00;min-height:52px;display:grid;place-items:center;transition:all .3s cubic-bezier(.34,1.56,.64,1);position:relative}
+.bead{aspect-ratio:1;max-width:72px;justify-self:center;width:100%;border-radius:50%;background:light-dark(#fff4d6,#3b311c);font-family:Fredoka;font-size:26px;font-weight:600;color:#c98a00;min-height:52px;display:grid;place-items:center;transition:all .3s cubic-bezier(.34,1.56,.64,1);position:relative}
 .bead.on{background:var(--butter);color:#6b4500;box-shadow:0 8px 16px -6px #e0a800;transform:translateY(-3px)}
 .bead.on::after{content:"";position:absolute;width:24%;height:24%;top:14%;left:20%;border-radius:50%;background:rgba(255,255,255,.7)}
 
-.water{display:flex;flex-wrap:wrap;gap:22px;align-items:center}
+.card.water{flex-direction:row;flex-wrap:wrap;gap:22px;align-items:center}
 .bottle{flex:none;width:130px}
 .bottle svg{width:100%;height:auto;display:block}
 #wave{transition:transform 1s cubic-bezier(.34,1.3,.64,1)}
@@ -86,9 +102,10 @@ h2{font-size:24px;font-weight:600;margin:0;line-height:1.1}
 .drops{display:flex;gap:6px;flex-wrap:wrap}
 .drops svg{width:24px;height:30px}
 .wbtns{display:flex;gap:10px;flex-wrap:wrap}
-.wb{background:linear-gradient(180deg,#6fbaff,#3b97f5);color:#fff;border-radius:22px;padding:0 20px;min-height:64px;font-size:20px;font-weight:800;flex:1 1 130px;box-shadow:0 10px 20px -10px #2b7fd8,0 -3px 0 rgba(0,0,0,.08) inset;transition:transform .15s}
-.wb.ghost{background:light-dark(#eef6ff,#1f2a3a);color:var(--sky);box-shadow:none;flex:0 1 100px;font-size:17px}
+.wb{background:linear-gradient(180deg,#6fbaff,#3b97f5);color:#fff;border-radius:22px;padding:0 20px;min-height:64px;font-size:20px;font-weight:800;flex:1 1 96px;box-shadow:0 10px 20px -10px #2b7fd8,0 -3px 0 rgba(0,0,0,.08) inset;transition:transform .15s}
+.wb.ghost{background:light-dark(#eef6ff,#1f2a3a);color:var(--sky);box-shadow:none;flex:0 1 84px;padding:0 12px;font-size:17px}
 
+.week .days{margin-top:auto;margin-bottom:auto}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
 .days svg{width:100%;max-width:58px;height:auto;display:block;margin:0 auto 4px;overflow:visible}
 .days span{font-size:14px;color:var(--soft)}
@@ -105,6 +122,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 .bounce{animation:bnc .45s cubic-bezier(.34,1.8,.64,1)}
 @keyframes bnc{40%{transform:scale(1.15) rotate(-6deg)}}
+@media(max-width:560px){.bottle{width:84px}.wbody{flex-basis:200px}.wb{font-size:17px;padding:0 10px}.big{font-size:38px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -112,14 +130,15 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 <section class="sky" id="sky">
   <canvas id="skyc" aria-hidden="true"></canvas>
   <div class="head"><div class="txt" id="txt">
-    <h1 id="hi">Good morning, Yachy</h1>
+    <p class="hello" id="hi">Good morning</p>
+    <h1>Yachy</h1>
     <div class="date" id="date"></div>
-    <div class="pills">
-      <div class="pill"><i><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#ff6f61" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b id="count">0 of 7</b> done</div>
-      <div class="pill"><i><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#ff8a3d"/><path d="M12 13c1.5 1.5 3 2.5 3 4.5a3 3 0 0 1-6 0c0-1.5 1.5-3 3-4.5z" fill="#ffd75e"/></svg></i><b id="streak">0</b> day streak</div>
-      <div class="pill" id="wx" hidden><i id="wxi"></i><b id="wxt"></b><span id="wxd"></span></div>
-    </div>
   </div></div>
+</section>
+<section class="sum" aria-label="Today">
+  <div class="seg"><div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="9"/><circle id="arc" cx="32" cy="32" r="26" fill="none" stroke="var(--coral)" stroke-width="9" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4" transform="rotate(-90 32 32)"/></svg><b id="count">0</b></div><div><b class="n" id="countTxt">0 of 7</b><span>done today</span></div></div>
+  <div class="seg"><i class="ic"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#ff8a3d"/><path d="M12 13c1.5 1.5 3 2.5 3 4.5a3 3 0 0 1-6 0c0-1.5 1.5-3 3-4.5z" fill="#ffd75e"/></svg></i><div><b class="n"><span id="streak">0</span> <span id="streakU">days</span></b><span>in a row</span></div></div>
+  <div class="seg"><i class="ic wx" id="wxi"></i><div><b class="n"><span id="wxt">Brooklyn</span> <small id="wxd"></small></b><span id="sunl"></span></div></div>
 </section>
 <main id="app"></main>
 <canvas id="fx"></canvas>
@@ -166,7 +185,7 @@ function streak(){
 }
 
 const taskCard=(id,d)=>{const on=!!d.done[id],[t,s]=SIMPLE[id];
-  return `<button class="card task ${on?'on':''}" style="--tint:${TINT[id]}" data-task="${id}" aria-pressed="${on}"><span class="art">${ART[id]}</span><span class="grow"><span class="t">${t}</span><span class="s">${on&&d.at[id]?'Done at '+d.at[id]:s}</span></span><span class="tick">${CHECK}</span></button>`};
+  return `<button class="card task ${on?'on':''}" style="--tint:${TINT[id]}" data-task="${id}" aria-pressed="${on}"><span class="row"><span class="art">${ART[id]}</span><span class="tick">${CHECK}</span></span><span><span class="t">${t}</span><span class="s">${on&&d.at[id]?'Done at '+d.at[id]:s}</span></span></button>`};
 
 const star=sc=>{const full=sc>=TASKS,f=full?'#ffd75e':sc>0?'#ffe9a8':'var(--line)';
   return `<svg viewBox="0 0 50 50"><path d="M25 4l6.2 12.6 13.9 2-10 9.8 2.4 13.8L25 35.7l-12.5 6.5 2.4-13.8-10-9.8 13.9-2z" style="fill:${f}" stroke="${full?'#f0b400':'none'}" stroke-width="2" stroke-linejoin="round"/>${full?'<circle cx="20" cy="24" r="1.8" fill="#7a3b1c"/><circle cx="30" cy="24" r="1.8" fill="#7a3b1c"/><path d="M21 29q4 3 8 0" stroke="#7a3b1c" stroke-width="1.8" fill="none" stroke-linecap="round"/>':`<text x="25" y="30" text-anchor="middle" font-family="Fredoka" font-size="12" font-weight="600" style="fill:${sc>0?'#a06c00':'var(--soft)'}">${sc}</text>`}</svg>`};
@@ -177,9 +196,9 @@ const BOTTLE='M38 30h44v14c14 8 22 20 22 36v88a16 16 0 0 1-16 16H32a16 16 0 0 1-
 
 function render(){
   const d=day(), now=new Date(), h=now.getHours();
-  document.getElementById('hi').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', Yachy';
+  document.getElementById('hi').textContent=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
   let heb='';try{heb=new Intl.DateTimeFormat('en-u-ca-hebrew',{day:'numeric',month:'long'}).format(now)}catch(e){}
-  document.getElementById('date').textContent=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+(heb?'  ·  '+heb:'');
+  document.getElementById('date').textContent=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+(heb?' · '+heb:'');
 
   const davenN=DAVEN.filter(([k])=>d.daven[k]).length;
   const pct=Math.min(d.water,GOAL)/GOAL;
@@ -188,9 +207,9 @@ function render(){
 
   document.getElementById('app').innerHTML=
     taskCard('wake',d)+taskCard('up',d)+
-    `<div class="card ${davenN===3?'on':''}" style="--tint:${TINT.daven}"><div class="top"><span class="art">${ART.daven}</span><span class="grow"><h2>Daven</h2><span class="s">${davenN===3?'All done!':davenN+' of 3'}</span></span></div>
+    `<div class="card med ${davenN===3?'on':''}" style="--tint:${TINT.daven}"><div class="top"><span class="art">${ART.daven}</span><span class="grow"><h2>Daven</h2><span class="s">${davenN===3?'All done!':davenN+' of 3'}</span></span></div>
       <div class="chips">${DAVEN.map(([k,l])=>`<button class="chip ${d.daven[k]?'on':''}" data-daven="${k}" aria-pressed="${!!d.daven[k]}"><span class="tick">${CHECK}</span>${l}</button>`).join('')}</div></div>`+
-    `<div class="card ${d.tehillim>=5?'on':''}" style="--tint:${TINT.tehillim}"><div class="top"><span class="art">${ART.tehillim}</span><span class="grow"><h2>5 kapitlach Tehillim</h2><span class="s">${d.tehillim>=5?'All 5 said!':`${d.tehillim} of 5 · tap after each one`}</span></span></div>
+    `<div class="card med ${d.tehillim>=5?'on':''}" style="--tint:${TINT.tehillim}"><div class="top"><span class="art">${ART.tehillim}</span><span class="grow"><h2>5 kapitlach Tehillim</h2><span class="s">${d.tehillim>=5?'All 5 said!':`${d.tehillim} of 5 · tap after each one`}</span></span></div>
       <div class="beads">${[1,2,3,4,5].map(n=>`<button class="bead ${d.tehillim>=n?'on':''}" data-teh="${n}" aria-label="Kapitel ${n}">${n}</button>`).join('')}</div></div>`+
     taskCard('mom',d)+taskCard('dad',d)+
     `<div class="card wide water ${d.water>=GOAL?'on':''}" style="--tint:${TINT.water}">
@@ -211,12 +230,14 @@ function render(){
         <div class="drops" aria-hidden="true">${Array.from({length:Math.ceil(GOAL/4)},(_,i)=>drop(d.water>=Math.min(GOAL,(i+1)*4))).join('')}</div>
         <span class="s">${d.water>=GOAL?'Goal reached! So refreshing.':`${GOAL-d.water} oz to go`}</span>
         <div class="wbtns"><button class="wb" data-water="8">+ Cup (8 oz)</button><button class="wb" data-water="4">+ Sip (4 oz)</button><button class="wb ghost" data-water="-4" aria-label="Undo 4 ounces">Undo</button></div></div></div>`+
-    `<div class="card wide"><div class="top"><span class="grow"><h2>This week</h2><span class="s">A gold star for every day all 7 are done</span></span></div>
+    `<div class="card wide week"><div class="top"><span class="grow"><h2>This week</h2><span class="s">A gold star for every day all 7 are done</span></span></div>
       <div class="days">${week.map(x=>{const k=keyOf(x);return `<div class="${k===today?'today':''}">${star(score(store.days[k]))}<span>${k===today?'Today':x.toLocaleDateString('en-US',{weekday:'short'})}</span></div>`}).join('')}</div></div>`;
 
   const sc=score(d), p=sc/TASKS;
-  document.getElementById('count').textContent=sc+' of '+TASKS;
-  document.getElementById('streak').textContent=streak();
+  document.getElementById('count').textContent=sc;
+  document.getElementById('countTxt').textContent=sc+' of '+TASKS;
+  document.getElementById('arc').style.strokeDashoffset=163.4*(1-sc/TASKS);
+  const stk=streak();document.getElementById('streak').textContent=stk;document.getElementById('streakU').textContent=stk===1?'day':'days';
   window.yachyProg=p;
   if(window.yachySunLine)window.yachySunLine();
 }
@@ -347,11 +368,9 @@ async function getWeather(){
 }
 let kind=null,inten=0,cloud=20,wind=0;
 function applyWeather(){
-  const pill=document.getElementById('wx');
-  if(!wx){pill.hidden=true;kind=null;inten=0;cloud=20;wind=0;return}
+  if(!wx){kind=null;inten=0;cloud=20;wind=0;document.getElementById('wxi').innerHTML=icon();return}
   kind=wx.kind;inten=wx.inten;wind=wx.wind;
   cloud=Math.max(wx.cloud??20,kind&&kind!=='fog'?85:0);
-  pill.hidden=false;
   document.getElementById('wxt').textContent=wx.temp==null?'':wx.temp+'°';
   document.getElementById('wxd').textContent=wx.label;
   document.getElementById('wxi').innerHTML=icon();
@@ -381,7 +400,7 @@ function layout(){
   const r=sky.getBoundingClientRect(),t=txt.getBoundingClientRect();
   W=r.width;H=r.height;dpr=Math.min(2,devicePixelRatio||1);
   cv.width=W*dpr;cv.height=H*dpr;
-  const side=W>760&&W-(t.right-r.left)>260, hor=H-78;
+  const side=W-(t.right-r.left)>230, hor=H-86;
   zone=side?{x0:t.right-r.left+30,x1:W-28,top:22,hor}:{x0:18,x1:W-18,top:t.bottom-r.top+14,hor};
   if(!stars.length)for(let i=0;i<70;i++)stars.push({x:Math.random(),y:Math.random()*.75,r:Math.random()*1.3+.5,p:Math.random()*6,s:Math.random()*1.5+.5});
   makeDrops();
@@ -445,11 +464,18 @@ function draw(ts){
   if(sv>0)for(const st of stars){cx.globalAlpha=sv*(.55+.45*Math.sin(t*st.s+st.p));cx.fillStyle='#fff';cx.beginPath();cx.arc(st.x*W,st.y*H,st.r,0,7);cx.fill()}
   cx.globalAlpha=1;
 
+  /* clouds: at most 3, spread out across the open sky */
+  const z=zone,R=Math.max(18,Math.min(50,(z.hor-z.top)*.24,(z.x1-z.x0)*.1));
+  const n=Math.min(3,(cloud>10?1:0)+(cloud>45?1:0)+(cloud>75||kind?1:0));
+  const ccol=kind==='storm'?'#8a93a3':kind?'#d5dbe3':light>.4?'#ffffff':'#6d7397';
+  const SL=[[.12,.15],[.88,.05],[.5,.62]];
+  for(let i=0;i<n;i++){const [u,v]=SL[i],sz=Math.min(64,(z.x1-z.x0)*.13);
+    const x=z.x0+sz+u*(z.x1-z.x0-2*sz)+(reduce?0:Math.sin(t*.12+i*1.7)*14),y=z.top+sz*.5+v*(z.hor-z.top-sz*1.4);
+    drawCloud(x,y,sz,ccol,light>.4?.95:.8)}
   /* sun or moon on an arc over the open sky */
-  const z=zone,R=Math.max(18,Math.min(54,(z.hor-z.top)*.24,(z.x1-z.x0)*.11));
   const arc=f=>[z.x0+R*1.6+f*(z.x1-z.x0-R*3.2),z.hor+R*.4-Math.sin(Math.PI*f)*(z.hor-z.top-R*1.6)];
   if(sunF!==null){
-    const [x,y]=arc(sunF),dim=1-grey*.6;
+    const [x,y]=arc(sunF),dim=1-grey*.35;
     const gl=cx.createRadialGradient(x,y,R*.5,x,y,R*3);gl.addColorStop(0,`rgba(255,246,200,${.8*dim})`);gl.addColorStop(1,'rgba(255,246,200,0)');cx.fillStyle=gl;cx.beginPath();cx.arc(x,y,R*3,0,7);cx.fill();
     cx.globalAlpha=dim;cx.strokeStyle='#ffe57a';cx.lineWidth=R*.2;cx.lineCap='round';
     const rot=reduce?0:t*.25;
@@ -465,13 +491,6 @@ function draw(ts){
     cx.fillStyle='rgba(225,205,140,.6)';[[.45,-.4,.14],[-.5,.45,.1],[.55,.35,.09]].forEach(([a,b,c])=>{cx.beginPath();cx.arc(x+a*m,y+b*m,c*m,0,7);cx.fill()});
     face(x,y,m,true);
   }
-
-  /* clouds */
-  const n=Math.min(6,Math.round(cloud/100*4)+(kind&&kind!=='fog'?2:0)+(cloud>10?1:0));
-  const ccol=kind==='storm'?'#8a93a3':kind?'#d5dbe3':light>.4?'#ffffff':'#6d7397';
-  for(let i=0;i<n;i++){const [u,v,k]=CL[i],s=Math.min(90,(z.x1-z.x0)*.16)*k;
-    const x=z.x0+s+u*(z.x1-z.x0-2*s)+(reduce?0:Math.sin(t*.12+i*1.7)*18),y=z.top+s*.6+v*(z.hor-z.top-s*1.2);
-    drawCloud(x,y,s,ccol,light>.4?.92:.75)}
 
   hills(grey);
 
@@ -489,9 +508,8 @@ function draw(ts){
 function sunLine(){
   const now=new Date(),T=times(now);
   const next=now<T.today.rise?'Sunrise '+fmt(T.today.rise):now<T.today.set?'Sunset '+fmt(T.today.set):'Sunrise '+fmt(T.tom.rise);
-  const el=document.getElementById('date');
-  if(!el.dataset.base||!el.textContent.startsWith(el.dataset.base))el.dataset.base=el.textContent.split('  ·  Sun')[0];
-  el.textContent=el.dataset.base+'  ·  '+next.replace(/ /g,'\u00a0');
+  document.getElementById('sunl').textContent=next;
+  if(!wx)document.getElementById('wxi').innerHTML=icon();
 }
 window.yachySunLine=sunLine;
 
