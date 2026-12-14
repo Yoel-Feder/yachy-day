@@ -377,7 +377,7 @@ rDone.addEventListener('click',()=>{
   if(finished){t.pos=1;t.books=(t.books||0)+1;day().tehBooks=t.books;persist();
     toast('Mazel tov! You finished all of Sefer Tehillim!');burst(innerWidth/2,innerHeight*.4,160,17)}
   else t.pos++;
-  day().tehPos=t.pos;save();
+  t.u=Date.now();day().tehPos=t.pos;save();if(window.yachySyncState)window.yachySyncState();
   if(day().tehillim>=5){closeReader();if(!finished)toast(before===4?'All 5 kapitlach done for today!':'Kapitel done!');if(before===4&&!reduce)burst(innerWidth/2,innerHeight*.35,90,13);return}
   toast('Kapitel done! '+day().tehillim+' of 5');
   showKapitel();
@@ -640,18 +640,49 @@ async function push(){
   }catch(e){dirty=true}
 }
 window.yachySync=()=>{dirty=true;clearTimeout(timer);timer=setTimeout(push,700)};
-async function pull(){
+/* Tehillim place and Sefer count live in app_state (one row, id "yachy") */
+let sdirty=false;
+async function pushState(){
+  try{
+    const r=await fetch(SB+'/rest/v1/app_state',{method:'POST',headers:{...H,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:'yachy',data:{teh:API.store.teh},updated_at:new Date().toISOString()})});
+    sdirty=!r.ok;
+  }catch(e){sdirty=true}
+}
+window.yachySyncState=()=>{sdirty=true;pushState()};
+async function pullState(){
+  try{
+    const r=await fetch(`${SB}/rest/v1/app_state?id=eq.yachy&select=data`,{headers:{apikey:PK}});
+    if(!r.ok)return false;
+    const row=(await r.json())[0],rt=row&&row.data&&row.data.teh,lt=API.store.teh;
+    const fresh=!lt.u&&lt.pos===1&&!lt.books;
+    if(rt&&rt.pos&&((rt.u||0)>(lt.u||0)||fresh)){API.store.teh=Object.assign(lt,rt);API.persist();return true}
+    if(!rt||(lt.u||0)>(rt.u||0))pushState();
+  }catch(e){}
+  return false;
+}
+/* bring back any days this iPad is missing or has older copies of */
+const newer=(row,local)=>row&&row.data&&(!local||(row.data.u||0)>(local.u||0));
+async function pullDays(all){
   const k=API.key();
   try{
-    const r=await fetch(`${SB}/rest/v1/daily_progress?day=eq.${k}&select=data`,{headers:{apikey:PK}});
-    if(!r.ok)return;
-    const row=(await r.json())[0],local=API.store.days[k];
-    if(row&&row.data&&(row.data.u||0)>((local&&local.u)||0)){API.store.days[k]=row.data;API.persist();API.render()}
-    else if(local&&(!row||((local.u||0)>((row.data&&row.data.u)||0))))push();
-  }catch(e){}
+    const q=all?'select=day,data&order=day.desc&limit=1000':`day=eq.${k}&select=day,data`;
+    const r=await fetch(`${SB}/rest/v1/daily_progress?${q}`,{headers:{apikey:PK}});
+    if(!r.ok)return false;
+    let changed=false;const rows=await r.json();
+    for(const row of rows){if(newer(row,API.store.days[row.day])){API.store.days[row.day]=row.data;changed=true}}
+    const local=API.store.days[k];
+    const rr=rows.find(x=>x.day===k);
+    if(local&&local.u&&local.u>((rr&&rr.data&&rr.data.u)||0))push();
+    if(changed)API.persist();
+    return changed;
+  }catch(e){return false}
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){dirty?push():pull()}});
-addEventListener('online',()=>{if(dirty)push()});
+async function pull(all){
+  const [a,b]=await Promise.all([pullDays(all),pullState()]);
+  if(a||b)API.render();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(dirty)push();if(sdirty)pushState();pull(false)}});
+addEventListener('online',()=>{if(dirty)push();if(sdirty)pushState()});
 
 /* service worker */
 let reg=null;
@@ -698,7 +729,7 @@ window.yachyRemindCard=()=>`<div class="card full remind ${state==='on'?'on':''}
   <span class="grow"><h2>Reminders</h2><span class="s">${err||MSG[state]}</span></span>
   ${state==='on'?'<span class="ron"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#b79cff"/><path d="M6.5 12.5l3.5 3.5 7.5-8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>On</span>'
    :state==='off'||state==='busy'?`<button class="rbtn" data-remind="1" ${state==='busy'?'disabled':''}>Turn on reminders</button>`:''}</div>`;
-check();pull();
+check();pull(true);
 })();
 </script>
 </body>
