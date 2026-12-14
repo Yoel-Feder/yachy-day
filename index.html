@@ -249,7 +249,7 @@ function render(){
       <div class="chips">${DAVEN.map(([k,l])=>`<button class="chip ${d.daven[k]?'on':''}" data-daven="${k}" aria-pressed="${!!d.daven[k]}"><span class="tick">${CHECK}</span>${l}</button>`).join('')}</div></div>`+
     `<div class="card med ${d.tehillim>=5?'on':''}" style="--tint:${TINT.tehillim}"><div class="top"><span class="art">${ART.tehillim}</span><span class="grow"><h2>5 kapitlach Tehillim</h2><span class="s">${d.tehillim>=5?'All 5 said!':`${d.tehillim} of 5 today`}</span></span></div>
       <div class="beads">${[1,2,3,4,5].map(n=>`<button class="bead ${d.tehillim>=n?'on':''}" data-teh="${n}" aria-label="Kapitel ${n}">${n}</button>`).join('')}</div>
-      <button class="read" data-read="1"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 6c-2.5-1.8-6-2.2-9-1.5v14c3-.7 6.5-.3 9 1.5 2.5-1.8 6-2.2 9-1.5v-14c-3-.7-6.5-.3-9 1.5zM12 6v14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>Open Tehillim · Kapitel ${store.teh.pos}</button>
+      <button class="read" data-read="1"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 6c-2.5-1.8-6-2.2-9-1.5v14c3-.7 6.5-.3 9 1.5 2.5-1.8 6-2.2 9-1.5v-14c-3-.7-6.5-.3-9 1.5zM12 6v14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>${d.tehillim>=5?'All 5 done today · Read more':'Open Tehillim · Kapitel '+store.teh.pos}</button>
       ${store.teh.books?`<span class="s books"><svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="#ffc53d" stroke="#e0a000" stroke-width="1.5" stroke-linejoin="round"/></svg>Finished all of Sefer Tehillim ${store.teh.books} ${store.teh.books===1?'time':'times'}</span>`:''}</div>`+
     taskCard('mom',d)+taskCard('dad',d)+
     `<div class="card wide water ${d.water>=GOAL?'on':''}" style="--tint:${TINT.water}">
@@ -351,7 +351,7 @@ async function showKapitel(){
   document.getElementById('rHeb').textContent=HEBN(n);
   const t=day().tehillim;
   document.getElementById('rSub').textContent=(t>=5?'All 5 done today':t+' of 5 today')+(store.teh.books?' · Sefer finished '+store.teh.books+'×':'')+' · '+n+' of 150';
-  rDone.textContent=n===150?'Done, finish the Sefer!':'Done, next kapitel';
+  rDone.textContent=t>=4?(t===4?'Done, that\'s 5 for today!':'Done'):n===150?'Done, finish the Sefer!':'Done, next kapitel';
   rDone.disabled=true;rBody.scrollTop=0;
   rBody.innerHTML='<p class="rmsg">Loading kapitel '+n+'…</p>';
   try{
@@ -373,10 +373,13 @@ rDone.addEventListener('click',()=>{
   const before=day().tehillim;
   change(d=>{d.tehillim=Math.min(5,(d.tehillim||0)+1)},rDone,null);
   const t=store.teh;
-  if(t.pos>=150){t.pos=1;t.books=(t.books||0)+1;day().tehBooks=t.books;persist();
+  const finished=t.pos>=150;
+  if(finished){t.pos=1;t.books=(t.books||0)+1;day().tehBooks=t.books;persist();
     toast('Mazel tov! You finished all of Sefer Tehillim!');burst(innerWidth/2,innerHeight*.4,160,17)}
-  else{t.pos++;persist();if(before===4)toast('5 kapitlach done today! You can keep going.');else toast('Kapitel done!')}
-  day().tehPos=t.pos;persist();
+  else t.pos++;
+  day().tehPos=t.pos;save();
+  if(day().tehillim>=5){closeReader();if(!finished)toast(before===4?'All 5 kapitlach done for today!':'Kapitel done!');if(before===4&&!reduce)burst(innerWidth/2,innerHeight*.35,90,13);return}
+  toast('Kapitel done! '+day().tehillim+' of 5');
   showKapitel();
 });
 window.yachyAPI={store,key:()=>today,day:()=>day(),render,persist};
