@@ -54,8 +54,8 @@ main{max-width:1100px;margin:16px auto 0;position:relative;padding:0 max(16px,en
 @media(min-width:1000px){main{grid-template-columns:repeat(4,minmax(0,1fr))}.med{grid-column:span 2}}
 @media(max-width:640px){.med{grid-column:1/-1}}
 .card{background:var(--card);border-radius:30px;padding:16px;box-shadow:0 1px 0 light-dark(#fff,#3a2b35) inset,0 16px 34px -18px var(--sh),0 3px 8px -3px var(--sh);transition:transform .2s,background .35s}
-.wide{grid-column:1/-1}
-@media(min-width:1000px){.wide{grid-column:span 2}}
+.wide,.med2{grid-column:1/-1}
+@media(min-width:1000px){.wide,.med2{grid-column:span 2}}
 .card{display:flex;flex-direction:column}
 .task{display:flex;flex-direction:column;justify-content:space-between;gap:18px;width:100%;text-align:start;min-height:168px}
 .row{display:flex;justify-content:space-between;align-items:flex-start;width:100%}
@@ -166,7 +166,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
   </div></div>
 </section>
 <section class="sum" aria-label="Today">
-  <div class="seg"><div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="9"/><circle id="arc" cx="32" cy="32" r="26" fill="none" stroke="var(--coral)" stroke-width="9" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4" transform="rotate(-90 32 32)"/></svg><b id="count">0</b></div><div><b class="n" id="countTxt">0 of 9</b><span>done today</span></div></div>
+  <div class="seg"><div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="9"/><circle id="arc" cx="32" cy="32" r="26" fill="none" stroke="var(--coral)" stroke-width="9" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4" transform="rotate(-90 32 32)"/></svg><b id="count">0</b></div><div><b class="n" id="countTxt">0 of 12</b><span>done today</span></div></div>
   <div class="seg"><i class="ic"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#ff8a3d"/><path d="M12 13c1.5 1.5 3 2.5 3 4.5a3 3 0 0 1-6 0c0-1.5 1.5-3 3-4.5z" fill="#ffd75e"/></svg></i><div><b class="n"><span id="streak">0</span> <span id="streakU">days</span></b><span>in a row</span></div></div>
   <div class="seg"><i class="ic wx" id="wxi"></i><div><b class="n"><span id="wxt">Brooklyn</span> <small id="wxd"></small></b><span id="sunl"></span></div></div>
 </section>
@@ -185,7 +185,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 </div></div>
 <script>
 {
-const KEY='yachy-day-v1', GOAL=30, CREAM_FROM='2026-12-15', need=k=>k<CREAM_FROM?7:9;
+const KEY='yachy-day-v1', GOAL=30, CREAM_FROM='2026-12-15', need=k=>k<CREAM_FROM?7:12;
 const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const ART={
  wake:'<svg viewBox="0 0 64 64"><path d="M13 15l-5 5M51 15l5 5" stroke="#e8553f" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="35" r="21" fill="#ff6f61"/><circle cx="32" cy="35" r="15" fill="#fff"/><path d="M32 26v10l6 4" stroke="#3b2430" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M19 54l-3 4M45 54l3 4" stroke="#e8553f" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="12" r="4" fill="#ffd75e"/></svg>',
@@ -195,9 +195,11 @@ const ART={
  mom:'<svg viewBox="0 0 64 64"><rect x="16" y="6" width="32" height="52" rx="9" fill="#ff8fb1"/><rect x="20" y="13" width="24" height="36" rx="4" fill="#fff"/><path d="M32 40c-6-4-10-8-10-12a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-4 8-10 12z" fill="#ff6f8f"/><circle cx="32" cy="53" r="2.5" fill="#fff"/></svg>',
  creamAm:'<svg viewBox="0 0 64 64"><circle cx="48" cy="14" r="8" fill="#ffd75e"/><g stroke="#ffc53d" stroke-width="2.5" stroke-linecap="round"><path d="M48 1v3M48 24v3M35 14h3M58 14h3M39 5l2 2M55 21l2 2M57 5l-2 2"/></g><rect x="10" y="28" width="34" height="28" rx="9" fill="#ffb38a"/><rect x="12" y="20" width="30" height="11" rx="5" fill="#ff8f7a"/><rect x="17" y="37" width="20" height="10" rx="5" fill="#fff" opacity=".85"/><circle cx="22" cy="42" r="1.6" fill="#7a3b1c"/><circle cx="32" cy="42" r="1.6" fill="#7a3b1c"/></svg>',
  creamPm:'<svg viewBox="0 0 64 64"><path d="M52 4a10 10 0 1 0 8 15A8.5 8.5 0 0 1 52 4z" fill="#f5c84c"/><circle cx="40" cy="8" r="1.6" fill="#b79cff"/><circle cx="60" cy="26" r="1.4" fill="#b79cff"/><rect x="10" y="28" width="34" height="28" rx="9" fill="#b79cff"/><rect x="12" y="20" width="30" height="11" rx="5" fill="#8c6bf0"/><rect x="17" y="37" width="20" height="10" rx="5" fill="#fff" opacity=".85"/><path d="M20 42q2 2 4 0M30 42q2 2 4 0" stroke="#3b2430" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>',
+ negelWash:'<svg viewBox="0 0 64 64"><path d="M14 22h30v6a15 15 0 0 1-30 0z" fill="#4aa8ff"/><path d="M44 24h6a5 5 0 0 1 0 10h-4" fill="none" stroke="#2f7fd1" stroke-width="4"/><path d="M16 20h26" stroke="#2f7fd1" stroke-width="4" stroke-linecap="round"/><rect x="18" y="40" width="22" height="16" rx="5" fill="#9fd0ff"/><path d="M50 40c-2 3-4 5-4 7a4 4 0 0 0 8 0c0-2-2-4-4-7z" fill="#4aa8ff"/><path d="M24 8c-1.5 2.5-3 4-3 5.5a3 3 0 0 0 6 0c0-1.5-1.5-3-3-5.5zM36 6c-1.5 2.5-3 4-3 5.5a3 3 0 0 0 6 0c0-1.5-1.5-3-3-5.5z" fill="#7cc0ff"/></svg>',
+ bedtime:'<svg viewBox="0 0 64 64"><path d="M40 6a14 14 0 1 0 14 20A12 12 0 0 1 40 6z" fill="#f5c84c"/><circle cx="16" cy="12" r="2" fill="#b79cff"/><circle cx="56" cy="38" r="1.6" fill="#b79cff"/><rect x="6" y="38" width="52" height="12" rx="5" fill="#b79cff"/><rect x="6" y="30" width="9" height="26" rx="4" fill="#8c6bf0"/><rect x="17" y="32" width="14" height="8" rx="4" fill="#fff"/><path d="M33 38c4-5 18-5 25 0" fill="#d8caff"/><path d="M24 18q2 2 4 0" stroke="#7a3b1c" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>',
  dad:'<svg viewBox="0 0 64 64"><rect x="16" y="6" width="32" height="52" rx="9" fill="#4aa8ff"/><rect x="20" y="13" width="24" height="36" rx="4" fill="#fff"/><path d="M32 40c-6-4-10-8-10-12a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-4 8-10 12z" fill="#3b97f5"/><circle cx="32" cy="53" r="2.5" fill="#fff"/></svg>'};
-const TINT={wake:'light-dark(#ffe3dd,#4a2622)',up:'light-dark(#dcefff,#1d3450)',daven:'light-dark(#efe7ff,#352a52)',tehillim:'light-dark(#fff1c4,#4a3a12)',mom:'light-dark(#ffe1ea,#4a2234)',dad:'light-dark(#dcefff,#1d3450)',creamAm:'light-dark(#ffe9dc,#4a2e22)',creamPm:'light-dark(#efe7ff,#352a52)',water:'light-dark(#dcefff,#1d3450)'};
-const SIMPLE={wake:['Wake up','8:00 am'],up:['Out of bed','by 8:50 am'],creamAm:['Morning cream','Put on your cream'],creamPm:['Night cream','Before bed'],mom:['Call Mom','A quick hello'],dad:['Call Dad','A quick hello']};
+const TINT={wake:'light-dark(#ffe3dd,#4a2622)',up:'light-dark(#dcefff,#1d3450)',daven:'light-dark(#efe7ff,#352a52)',tehillim:'light-dark(#fff1c4,#4a3a12)',mom:'light-dark(#ffe1ea,#4a2234)',dad:'light-dark(#dcefff,#1d3450)',creamAm:'light-dark(#ffe9dc,#4a2e22)',creamPm:'light-dark(#efe7ff,#352a52)',negelWash:'light-dark(#dcefff,#1d3450)',bedtime:'light-dark(#efe7ff,#352a52)',water:'light-dark(#dcefff,#1d3450)'};
+const SIMPLE={wake:['Wake up','8:00 am'],up:['Out of bed','by 8:50 am'],negelWash:['Wash negel water','Right when you wake up'],creamAm:['Morning cream','Put on your cream'],creamPm:['Night cream','Before bed'],mom:['Call Mom','A quick hello'],dad:['Call Dad','A quick hello']};
 const DAVEN=[['brachos','Brachos'],['shema','Shema'],['shemoneh','Shemoneh Esrei']];
 
 let store={days:{}};
@@ -212,7 +214,7 @@ const day=(k=today)=>{const d=store.days[k]||(store.days[k]={});d.done=d.done||{
 
 function score(d){
   if(!d)return 0;
-  let n=['wake','up','mom','dad','creamAm','creamPm'].filter(k=>d.done&&d.done[k]).length;
+  let n=['wake','negelWash','up','creamAm','mom','dad','creamPm','shemaNight','negelPrep'].filter(k=>d.done&&d.done[k]).length;
   if(DAVEN.every(([k])=>d.daven&&d.daven[k]))n++;
   if((d.tehillim||0)>=5)n++;
   if((d.water||0)>=GOAL)n++;
@@ -248,15 +250,17 @@ function render(){
   const mouth=pct>=1?'M50 122 Q60 138 70 122Z':pct>=.5?'M52 122 Q60 130 68 122':'M54 125 Q60 128 66 125';
 
   document.getElementById('app').innerHTML=
-    taskCard('wake',d)+taskCard('up',d)+
+    taskCard('wake',d)+taskCard('negelWash',d)+taskCard('up',d)+taskCard('creamAm',d)+
     `<div class="card med ${davenN===3?'on':''}" style="--tint:${TINT.daven}"><div class="top"><span class="art">${ART.daven}</span><span class="grow"><h2>Daven</h2><span class="s">${davenN===3?'All done!':davenN+' of 3'}</span></span></div>
       <div class="chips">${DAVEN.map(([k,l])=>`<button class="chip ${d.daven[k]?'on':''}" data-daven="${k}" aria-pressed="${!!d.daven[k]}"><span class="tick">${CHECK}</span>${l}</button>`).join('')}</div></div>`+
     `<div class="card med ${d.tehillim>=5?'on':''}" style="--tint:${TINT.tehillim}"><div class="top"><span class="art">${ART.tehillim}</span><span class="grow"><h2>5 kapitlach Tehillim</h2><span class="s">${d.tehillim>=5?'All 5 said!':`${d.tehillim} of 5 today`}</span></span></div>
       <div class="beads">${[1,2,3,4,5].map(n=>`<button class="bead ${d.tehillim>=n?'on':''}" data-teh="${n}" aria-label="Kapitel ${n}">${n}</button>`).join('')}</div>
       <button class="read" data-read="1"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 6c-2.5-1.8-6-2.2-9-1.5v14c3-.7 6.5-.3 9 1.5 2.5-1.8 6-2.2 9-1.5v-14c-3-.7-6.5-.3-9 1.5zM12 6v14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>${d.tehillim>=5?'All 5 done today · Read more':'Open Tehillim · Kapitel '+store.teh.pos}</button>
       ${store.teh.books?`<span class="s books"><svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="#ffc53d" stroke="#e0a000" stroke-width="1.5" stroke-linejoin="round"/></svg>Finished all of Sefer Tehillim ${store.teh.books} ${store.teh.books===1?'time':'times'}</span>`:''}</div>`+
-    taskCard('creamAm',d)+taskCard('creamPm',d)+
     taskCard('mom',d)+taskCard('dad',d)+
+    (()=>{const B=[['creamPm','Night cream'],['shemaNight','Krias Shema'],['negelPrep','Prepare negel water']],bn=B.filter(([k])=>d.done[k]).length;
+      return `<div class="card med2 ${bn===3?'on':''}" style="--tint:${TINT.bedtime}"><div class="top"><span class="art">${ART.bedtime}</span><span class="grow"><h2>Bedtime</h2><span class="s">${bn===3?'All set for the night!':bn+' of 3'}</span></span></div>
+      <div class="chips">${B.map(([k,l])=>`<button class="chip ${d.done[k]?'on':''}" data-task="${k}" aria-pressed="${!!d.done[k]}"><span class="tick">${CHECK}</span>${l}</button>`).join('')}</div></div>`})()+
     `<div class="card wide water ${d.water>=GOAL?'on':''}" style="--tint:${TINT.water}">
       <div class="bottle"><svg viewBox="0 0 120 190" aria-hidden="true">
         <defs><clipPath id="bc"><path d="${BOTTLE}"/></clipPath></defs>
@@ -731,7 +735,7 @@ const MSG={
   home:'To get reminders, add this app to the Home Screen first (Share, then Add to Home Screen) and open it from there.',
   blocked:'Notifications are turned off for this app. Turn them on in Settings, then Notifications, then My Day.',
   unsupported:'This browser can\'t show reminders. Open the app from the iPad Home Screen.'};
-window.yachyRemindCard=()=>`<div class="card wide remind ${state==='on'?'on':''}" style="--tint:light-dark(#efe7ff,#352a52)"><span class="art">${BELL}</span>
+window.yachyRemindCard=()=>`<div class="card full remind ${state==='on'?'on':''}" style="--tint:light-dark(#efe7ff,#352a52)"><span class="art">${BELL}</span>
   <span class="grow"><h2>Reminders</h2><span class="s">${err||MSG[state]}</span></span>
   ${state==='on'?'<span class="ron"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#b79cff"/><path d="M6.5 12.5l3.5 3.5 7.5-8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>On</span>'
    :state==='off'||state==='busy'?`<button class="rbtn" data-remind="1" ${state==='busy'?'disabled':''}>Turn on reminders</button>`:''}</div>`;
