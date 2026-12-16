@@ -85,9 +85,12 @@ textarea{min-height:84px;resize:vertical}
 .cat .r{display:grid;grid-template-columns:48px 1fr 110px 36px;gap:8px;align-items:center}
 .eb{width:48px;height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:22px;flex:none;align-self:end}
 .eb.none{opacity:.55}
-.emop{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:8px;margin:6px 0 10px}
-.emop button{font-size:24px;height:44px;border-radius:10px}.emop button:hover{background:var(--card)}
-.emop .noe{grid-column:span 3;font-size:14px;color:var(--soft);border:1px dashed var(--line)}
+.emop{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:10px;margin:6px 0 12px}
+.emotop{display:flex;gap:8px;margin-bottom:8px}.emotop input{flex:1;background:var(--card)!important}
+.emop .noe{font-size:14px;color:var(--soft);border:1px dashed var(--soft);border-radius:10px;padding:0 12px;white-space:nowrap}
+.emog{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:2px;max-height:300px;overflow:auto}
+.emog h4{grid-column:1/-1;margin:8px 4px 2px;font:700 12px Nunito;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.emog button{font-size:26px;height:44px;border-radius:10px}.emog button:hover{background:var(--card)}
 .grp{margin-top:16px}.grp h3{font-size:17px;margin-bottom:8px}
 .dol{position:relative}.dol::before{content:'$';position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--soft)}.dol input{padding-left:22px}
 .addrow{align-items:flex-end;background:var(--bg);border-radius:18px;padding:12px}.addrow .f{margin:0}.addrow input{background:var(--card)}
@@ -97,58 +100,91 @@ textarea{min-height:84px;resize:vertical}
 .sw input{appearance:none;width:56px;height:32px;border-radius:20px;background:var(--line);position:relative;transition:.2s;cursor:pointer;flex:none}
 .sw input::after{content:'';position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .sw input:checked{background:var(--mint)}.sw input:checked::after{left:28px}
-.bar{height:10px;border-radius:6px;background:var(--bg);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--mint)}
-.bar.over i{background:var(--coral)}
+.pic{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.pic img{max-height:160px;max-width:100%;border-radius:14px}.pic label.btn{display:inline-flex;align-items:center;cursor:pointer}
+.thumb{max-height:70px;border-radius:8px;margin-top:4px}
+.given{margin-top:6px;font-size:13px;border:2px solid var(--line);border-radius:10px;padding:4px 10px;white-space:nowrap}.given.on{background:var(--mint);border-color:var(--mint);color:#fff}
 #gate{min-height:100dvh;display:grid;place-items:center;padding:20px}
 #gate form{background:var(--card);border-radius:28px;padding:28px;width:min(420px,100%);box-shadow:0 20px 40px -20px var(--sh)}
 #gate h1{font-size:30px}
 #gate .btn{width:100%;margin-top:6px}
 #gate .lnk{color:var(--sky);margin-top:12px;display:block;width:100%;text-align:center;font-size:15px}
 [hidden]{display:none!important}
-/* compact */
-body{font-size:14px}
-header{padding:calc(8px + env(safe-area-inset-top)) 16px 0}
-header .in{max-width:1240px;gap:6px 16px}
-header h1{font-size:20px;flex:none}header h1 small{font-size:12px}
-.tabs{display:flex;gap:2px;flex:1;align-self:flex-end;overflow-x:auto}
-.tabs button{color:#fff;padding:9px 14px;border-radius:12px 12px 0 0;font-size:14px;white-space:nowrap;opacity:.9}
-.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
-.who{font-size:12px;padding-bottom:8px}
-main{max-width:1240px;padding:12px 14px 24px;gap:12px}
-.card{padding:12px 14px;border-radius:18px}
-.card h2{font-size:16px;margin-bottom:6px}
-.s{font-size:12.5px}
-.stats{grid-template-columns:repeat(6,1fr);gap:8px}
-@media (max-width:820px){.stats{grid-template-columns:repeat(2,1fr)}}
-.stat{padding:8px 10px;border-radius:12px}.stat .big{font-size:22px}
-.items{grid-template-columns:repeat(3,1fr);gap:0 12px}
-@media (max-width:820px){.items{grid-template-columns:1fr 1fr}}
-.items li{padding:4px 0;gap:8px;font-size:13.5px}
-.dot{width:20px;height:20px;font-size:12px}
-.items li .tm{font-size:12px}
-.cal{gap:4px;max-width:300px}
-.cal button{border-radius:8px;font-size:12px}
-.legend{gap:8px;font-size:11.5px;margin-top:6px}
-.banner{padding:10px 14px;border-radius:16px}.banner .big{font-size:17px}
-.btn{min-height:38px;padding:0 16px;border-radius:12px}
-.seg{margin-bottom:8px}.seg button{padding:6px 11px;font-size:13.5px}
-.pick{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;margin-bottom:8px;max-height:300px}
-.pick label{padding:6px 8px;border-radius:10px}.pick .e{font-size:18px}
-.f{gap:2px;margin-bottom:6px}.f span{font-size:12px}
-input[type=text],input[type=number],input[type=email],input[type=password],textarea,select{padding:7px 10px;border-radius:10px}
+/* ---------- desktop (sized for a normal Windows screen) ---------- */
+body{font-size:16px}
+header{padding:calc(14px + env(safe-area-inset-top)) 28px 0}
+header .in{max-width:1640px;gap:8px 28px}
+header h1{font-size:26px;flex:none;padding-bottom:12px}header h1 small{font-size:13px}
+.tabs{display:flex;gap:4px;flex:1;align-self:flex-end}
+.tabs button{color:#fff;padding:12px 22px;border-radius:16px 16px 0 0;font-size:16px;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.tabs button i{font-style:normal;font-size:18px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tabs button:not([aria-selected=true]):hover{background:rgba(255,255,255,.18)}
+.who{font-size:14px;padding-bottom:12px}
+main{max-width:1640px;padding:24px 28px 40px;gap:20px}
+.card{padding:22px 24px;border-radius:24px}
+.card h2{font-size:21px;margin-bottom:12px}
+.s{font-size:14px}
+.stats{grid-template-columns:repeat(6,1fr);gap:14px}
+.stat{padding:16px 18px;border-radius:18px}.stat .big{font-size:32px}
+.c8{grid-column:span 7}.c4{grid-column:span 5}
+.items{grid-template-columns:1fr 1fr;gap:0 28px}
+.items li{padding:11px 0;gap:12px;font-size:16px}
+.dot{width:26px;height:26px;font-size:15px}
+.items li .tm{font-size:14px}
+.cal{gap:8px}
+.cal .h{font-size:13px}
+.cal button{aspect-ratio:auto;height:54px;border-radius:12px;font-size:15px}
+.legend{gap:14px;font-size:13px;margin-top:12px}
+.banner{padding:16px 22px;border-radius:20px}.banner .big{font-size:21px}
+.btn{min-height:46px;padding:0 22px;border-radius:14px;font-size:16px}
+.seg{margin-bottom:12px}.seg button{padding:9px 16px;font-size:15px}
+.pick{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:12px;max-height:440px}
+.pick label{padding:12px 14px;border-radius:14px;font-size:16px}.pick .e{font-size:24px}
+.f{gap:4px;margin-bottom:12px}.f span{font-size:13.5px}
+input[type=text],input[type=number],input[type=email],input[type=password],textarea,select{padding:11px 14px;border-radius:12px;font-size:16px}
 select{width:100%;border:2px solid var(--line);background:var(--bg)}
-textarea{min-height:56px}
-.side{display:grid;gap:12px;align-content:start}
-@media (max-width:820px){.side{grid-column:span 12}}
-.hist{max-height:330px;overflow:auto}.hist li{padding:7px 0;gap:8px}.hist .e{font-size:22px}
-.grps{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:4px 16px}
-.grp{margin-top:8px}.grp h3{font-size:14px;margin-bottom:4px}
-.cat{gap:4px}.cat .r{grid-template-columns:38px 1fr 84px 26px;gap:5px}
-.eb{width:38px;height:36px;font-size:18px;border-radius:10px}
-.cat .r button[data-del]{font-size:15px}
-.addrow{padding:8px 10px;border-radius:14px;gap:8px}
-.dol input[type=number]{padding-left:20px}
-.emop{grid-template-columns:repeat(auto-fill,minmax(36px,1fr))}.emop button{height:36px;font-size:20px}
+textarea{min-height:90px}
+.side{display:grid;gap:20px;align-content:start}
+.hist{max-height:520px;overflow:auto}.hist li{padding:12px 0;gap:12px}.hist .e{font-size:28px}
+.grps{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:8px 28px}
+.grp{margin-top:14px}.grp h3{font-size:17px;margin-bottom:8px}
+.cat{gap:8px}.cat .r{grid-template-columns:48px 1fr 110px 32px;gap:8px}
+.eb{width:48px;height:46px;font-size:22px;border-radius:12px}
+.cat .r button[data-del]{font-size:18px}
+.addrow{padding:14px 16px;border-radius:18px;gap:12px}
+.dol input[type=number]{padding-left:24px}
+.full{grid-column:span 12}
+/* ---------- tablet ---------- */
+@media (max-width:1100px){.stats{grid-template-columns:repeat(3,1fr)}.c8,.c4{grid-column:span 12}.side{grid-column:span 12;grid-template-columns:1fr 1fr}}
+/* ---------- phone ---------- */
+@media (max-width:700px){
+  body{font-size:16px;padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+  header{padding:calc(12px + env(safe-area-inset-top)) 18px 14px}
+  header h1{font-size:22px;padding:0;flex:1}
+  .who{padding:0;font-size:12px;text-align:right}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:2px;box-shadow:0 -8px 20px -12px var(--sh)}
+  .tabs button{flex:1;flex-direction:column;gap:2px;color:var(--soft);border-radius:14px;padding:6px 2px;font-size:11.5px}
+  .tabs button i{font-size:22px}
+  .tabs button[aria-selected=true]{background:light-dark(#fff0ec,#3a2226);color:var(--coral)}
+  main{padding:14px 12px 24px;gap:12px}
+  .card{padding:16px;border-radius:20px}
+  .card h2{font-size:18px;flex-wrap:wrap}
+  .stats{grid-template-columns:1fr 1fr;gap:8px}.stat{padding:12px}.stat .big{font-size:24px}
+  .items{grid-template-columns:1fr}.items li{padding:9px 0}
+  .cal{gap:5px}.cal button{height:auto;aspect-ratio:1;font-size:13px}
+  .banner{padding:14px 16px}.banner .big{font-size:17px;min-width:0;flex-basis:100%}.banner .btn{width:100%}
+  .seg{display:flex;width:100%}.seg button{flex:1}
+  .chips{overflow-x:auto;flex-wrap:nowrap;width:100%}.chips button{flex:none}
+  .pick{grid-template-columns:1fr;max-height:none}
+  #sBtn{width:100%}
+  .side{grid-template-columns:1fr}
+  .row{gap:8px}.row .f{min-width:100%}
+  .addrow{display:grid;grid-template-columns:48px 1fr 1fr;align-items:end}.addrow .f{min-width:0;max-width:none!important}
+  .addrow label:nth-of-type(1){grid-column:2/4}.addrow label:nth-of-type(2){grid-column:1/3}.addrow .btn{grid-column:3}
+  .grps{grid-template-columns:1fr}
+  .cat .r{grid-template-columns:44px 1fr 92px 28px;gap:6px}
+  .hist{max-height:none}.hist li{flex-wrap:wrap}.hist li>span:last-child{flex-basis:100%;text-align:left!important;padding-left:40px}
+}
 </style>
 </head>
 <body>
@@ -166,7 +202,7 @@ textarea{min-height:56px}
   </form>
 </section>
 
-<header><div class="in"><h1>Yachy's day <small>Admin dashboard</small></h1><nav class="tabs" id="tabs" role="tablist"><button data-tab="ov" aria-selected="true">Overview</button><button data-tab="send" aria-selected="false">Send a surprise</button><button data-tab="cat" aria-selected="false">My catalog</button><button data-tab="set" aria-selected="false">Settings</button></nav><span class="who" id="who"></span></div></header>
+<header><div class="in"><h1>Yachy's day <small>Admin dashboard</small></h1><nav class="tabs" id="tabs" role="tablist"><button data-tab="ov" aria-selected="true"><i>🏠</i>Overview</button><button data-tab="send" aria-selected="false"><i>🎁</i>Send a surprise</button><button data-tab="cat" aria-selected="false"><i>🛍️</i>My catalog</button><button data-tab="set" aria-selected="false"><i>⚙️</i>Settings</button></nav><span class="who" id="who"></span></div></header>
 <main id="main">
   <div class="card" id="loading"><span class="s">Loading her day…</span></div>
 </main>
@@ -202,8 +238,8 @@ const addDays=(k,n)=>{const d=new Date(k+'T12:00:00Z');d.setUTCDate(d.getUTCDate
 const ITEMS=[['wake','Woke up'],['negelWash','Washed negel water'],['up','Out of bed'],['creamAm','Morning cream'],['daven','Davened (Brachos, Shema, Shemoneh Esrei)'],['tehillim','Tehillim'],['mom','Called Mom'],['dad','Called Dad'],['water','Water'],['creamPm','Night cream'],['shemaNight','Krias Shema at night'],['negelPrep','Prepared negel water']];
 
 /* ---------- state ---------- */
-const DEFAULTS={budget:100,streakGoal:7,fromName:'Joel',catalog:[]};
-let tab='ov',filt='all',emo=null,days={},teh=null,settings=structuredClone(DEFAULTS),surprises=[],sel=nyKey(),mode='choice',picked=[],sendSure=false,flash='';
+const DEFAULTS={streakGoal:7,fromName:'Joel',catalog:[]};
+let noteImg='',tab='ov',filt='all',emo=null,days={},teh=null,settings=structuredClone(DEFAULTS),surprises=[],sel=nyKey(),mode='choice',picked=[],sendSure=false,flash='';
 const seenKey='yachy-admin-seen';let lastSeen=+localStorage.getItem(seenKey)||0;
 
 const half=k=>k<'2026-12-15'?4:6;
@@ -267,8 +303,9 @@ function bannerCard(){
   const since=addDays(nyKey(),-cur);
   const sentSince=surprises.some(s=>!s.cancelled&&nyKey(new Date(s.created_at))>since);
   if(cur>=goal&&!sentSince)return `<div class="banner"><span class="big">🎉 She's had ${cur} ${kind} days in a row! Time for a surprise?</span><button class="btn" data-go="send">Send a surprise</button></div>`;
-  const picks=surprises.filter(s=>s.kind==='choice'&&s.chosen!=null&&new Date(s.chosen_at).getTime()>lastSeen);
-  if(picks.length)return `<div class="banner"><span class="big">🎁 She picked ${esc(picks[0].options[picks[0].chosen]?.title||'a surprise')}! Time to arrange it.</span></div>`;
+  const todo=surprises.filter(s=>s.kind!=='note'&&!s.cancelled&&!(settings.given||{})[s.id]&&(s.kind==='gift'||s.chosen!=null));
+  if(todo.length){const s0=todo[0],what=s0.kind==='choice'?s0.options[s0.chosen]?.title:s0.title;
+    return `<div class="banner"><span class="big">🎁 ${s0.kind==='choice'?'She picked':'You sent'} ${esc(what||'a surprise')}. Still to give her${todo.length>1?` (+${todo.length-1} more)`:''}.</span><button class="btn" data-given="${s0.id}">✓ Mark as given</button></div>`}
   return '';
 }
 const RANGES=[{id:'s',name:'Small treats',sub:'Under $15',lo:0,hi:15},{id:'m',name:'Medium',sub:'$15 to $39',lo:15,hi:40},{id:'b',name:'Big',sub:'$40 to $99',lo:40,hi:100},{id:'x',name:'Splurge',sub:'$100 and up',lo:100,hi:Infinity}];
@@ -276,42 +313,37 @@ const rangeOf=p=>RANGES.find(r=>(+p||0)>=r.lo&&(+p||0)<r.hi)||RANGES[0];
 const GIFT='🎁',EMOJIS=['🎁','☕','💐','🌷','💅','💆‍♀️','🍦','🧁','🍫','🍕','🍝','🍣','📚','🕯️','🧴','💄','👗','👜','👟','💍','🛍️','💳','🎟️','🎨','🧘‍♀️','🏖️','🚗','✈️','🎧','📱','🪴','🧸'];
 const showE=e=>esc(e||GIFT);
 function sendCard(){
-  const spent=spentThisMonth(),b=+settings.budget||0,cat=settings.catalog||[];
-  const cost=mode==='choice'?Math.max(0,...picked.map(i=>+(cat[i]||{}).price||0)):+($('sCost')?.value||0);
-  const over=b>0&&spent+cost>b;
+  const cat=settings.catalog||[];
+  const max=mode==='choice'?3:1,cost=Math.max(0,...picked.map(i=>+(cat[i]||{}).price||0));
   const vis=cat.map((c,i)=>[c,i]).filter(([c])=>filt==='all'||rangeOf(c.price).id===filt).sort((x,y)=>(+x[0].price||0)-(+y[0].price||0));
   const count=id=>cat.filter(c=>rangeOf(c.price).id===id).length;
   const chips=`<div class="seg chips" role="group" aria-label="Price range"><button data-filt="all" aria-pressed="${filt==='all'}">All (${cat.length})</button>${RANGES.map(r=>`<button data-filt="${r.id}" aria-pressed="${filt===r.id}" ${count(r.id)?'':'disabled'}>${r.name} <small>${r.sub}</small></button>`).join('')}</div>`;
-  const opts=vis.map(([c,i])=>`<label><input type="checkbox" data-pick="${i}" ${picked.includes(i)?'checked':''}><span class="e">${showE(c.emoji)}</span><span>${esc(c.title)}</span><span class="p">${money(c.price)}</span></label>`).join('');
+  const opts=vis.map(([c,i])=>`<label><input type="${max===1?'radio':'checkbox'}" name="pk" data-pick="${i}" ${picked.includes(i)?'checked':''}><span class="e">${showE(c.emoji)}</span><span>${esc(c.title)}</span><span class="p">${money(c.price)}</span></label>`).join('');
   const chosen=picked.length?`<p class="s" style="margin:0 0 10px">Picked: ${picked.map(i=>cat[i]?showE(cat[i].emoji)+' '+esc(cat[i].title):'').join(' · ')}</p>`:'';
   return `<div class="card c8" id="send"><h2>🎁 Send a surprise</h2>
-    <div class="seg" role="group"><button data-mode="choice" aria-pressed="${mode==='choice'}">Let her pick 1 of 3</button><button data-mode="gift" aria-pressed="${mode==='gift'}">One gift</button></div>
-    ${mode==='choice'?(cat.length?`${chips}<p class="s" style="margin:0 0 8px">Choose 3 (${picked.length} of 3). She sees them without prices. <button data-shuffle="1" style="color:var(--sky);text-decoration:underline">Pick 3 for me${filt==='all'?'':' from this range'}</button>${picked.length?` · <button data-clear="1" style="color:var(--sky);text-decoration:underline">Clear</button>`:''}</p>${chosen}<div class="pick">${opts||'<span class="s">Nothing in this price range yet.</span>'}</div>`:`<p class="s">Your catalog is empty. Add your own items in <button data-go="cat" style="color:var(--sky);text-decoration:underline">My catalog</button>, or send one gift.</p>`)
-    :`<div class="row"><label class="f" style="max-width:90px;flex:none"><span>Emoji (optional)</span><input type="text" id="sEmoji" placeholder="🎁" maxlength="8"></label><label class="f"><span>What it is</span><input type="text" id="sTitle" placeholder="e.g. Dinner at her favorite place" maxlength="80"></label><label class="f" style="max-width:120px;flex:none"><span>Cost ($)</span><input type="number" id="sCost" min="0" step="1" value="0"></label></div>`}
+    <div class="seg" role="group"><button data-mode="choice" aria-pressed="${mode==='choice'}">Let her pick 1 of 3</button><button data-mode="gift" aria-pressed="${mode==='gift'}">One gift</button><button data-mode="note" aria-pressed="${mode==='note'}">💌 Note or picture</button></div>
+    ${mode==='note'?`<p class="s" style="margin:0 0 8px">Pop in with a surprise note, a picture, or both. It shows up on her app the next time she opens it.</p>
+      <div class="pic"><label class="btn alt" for="sPic">📷 ${noteImg?'Change picture':'Add a picture'}</label><input type="file" id="sPic" accept="image/*" hidden>${noteImg?`<img src="${noteImg}" alt="Picture to send"><button class="x" data-rmpic="1">Remove picture</button>`:''}</div>`
+    :cat.length?`${chips}<p class="s" style="margin:0 0 8px">${max===3?`Choose 3 (${picked.length} of 3). She sees them without prices and picks one.`:'Choose 1 gift. She sees it without the price.'} <button data-shuffle="1" style="color:var(--sky);text-decoration:underline">Pick ${max===3?'3':'one'} for me${filt==='all'?'':' from this range'}</button>${picked.length?` · <button data-clear="1" style="color:var(--sky);text-decoration:underline">Clear</button>`:''}</p>${chosen}<div class="pick">${opts||'<span class="s">Nothing in this price range yet.</span>'}</div>`:`<p class="s">Your catalog is empty. Add items in <button data-go="cat" style="color:var(--sky);text-decoration:underline">My catalog</button> first. Surprises can only come from your catalog.</p>`}
     <label class="f"><span>Your note to her</span><textarea id="sNote" maxlength="400" placeholder="So proud of you! Keep it up 💛"></textarea></label>
-    <div class="row"><button class="btn" id="sBtn" ${mode==='choice'&&picked.length!==3?'disabled':''}>${sendSure?'Over budget. Tap again to send anyway':'Send to Yachy'}</button>
+    <div class="row"><button class="btn" id="sBtn" ${mode!=='note'&&picked.length!==max?'disabled':''}>Send to Yachy</button><button class="btn alt" id="pvBtn" type="button">👀 Preview what she'll see</button>
     <span class="s">She'll see it as a pop-up the next time she opens her app.</span></div>
-    <div class="msg ${flash?'ok':''}" id="sMsg" role="status">${esc(flash)}${over&&!flash?` This would go over your monthly budget (${money(spent)} of ${money(b)} used).`:''}</div></div>`;
-}
-function budgetCard(){
-  const spent=spentThisMonth(),b=+settings.budget||0,pct=b?Math.min(100,spent/b*100):0;
-  return `<div class="card"><h2>💰 This month</h2><span class="big" style="font-size:30px">${money(spent)}</span> <span class="s">${b?'of '+money(b)+' budget':'no budget cap'}</span>
-  ${b?`<div class="bar ${spent>b?'over':''}"><i style="width:${pct}%"></i></div>`:''}
-  <p class="s" style="margin:6px 0 0">A pick-1-of-3 counts its priciest option until she picks.</p>
-</div>`;
+    <div class="msg ${flash?'ok':''}" id="sMsg" role="status">${esc(flash)}</div></div>`;
 }
 function histCard(){
   const li=surprises.map(s=>{
     const isNew=s.chosen!=null&&new Date(s.chosen_at).getTime()>lastSeen;
+    if(s.kind==='note')return `<li><span class="e">💌</span><span class="grow"><b>Note${s.image?' and picture':''}</b><br><span class="s">Sent ${new Date(s.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}${s.note?' · “'+esc(s.note)+'”':''}</span>${s.image?`<br><img class="thumb" src="${esc(s.image)}" alt="">`:''}</span><span style="text-align:right"><span class="st">${s.cancelled?'Cancelled':s.opened_at?'Seen '+new Date(s.opened_at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Waiting for her'}</span>${!s.cancelled&&!s.opened_at?`<br><button class="x" data-cancel="${s.id}">Cancel</button>`:''}</span></li>`;
     const what=s.kind==='choice'?(s.chosen!=null?`She picked <b>${showE(s.options[s.chosen]?.emoji)} ${esc(s.options[s.chosen]?.title)}</b>`:'Pick 1 of 3: '+s.options.map(o=>showE(o.emoji)+' '+esc(o.title)).join(', ')):`<b>${esc(s.title)}</b>`;
+    const given=(settings.given||{})[s.id],ready=!s.cancelled&&(s.kind==='gift'||s.chosen!=null);
     const st=s.cancelled?'Cancelled':s.kind==='choice'&&s.chosen!=null?'Picked '+new Date(s.chosen_at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):s.opened_at?'Opened '+new Date(s.opened_at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Waiting for her';
     return `<li><span class="e">${showE(s.kind==='choice'?(s.chosen!=null?s.options[s.chosen]?.emoji:GIFT):s.emoji)}</span><span class="grow">${what}<br><span class="s">Sent ${new Date(s.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}${s.note?' · “'+esc(s.note)+'”':''} · ${money(costOf(s))}</span></span>
-      <span style="text-align:right"><span class="st ${isNew?'new':''}">${isNew?'New! ':''}${esc(st)}</span>${!s.cancelled&&!s.opened_at&&s.chosen==null?`<br><button class="x" data-cancel="${s.id}">Cancel</button>`:''}</span></li>`}).join('');
+      <span style="text-align:right"><span class="st ${isNew?'new':''}">${isNew?'New! ':''}${esc(st)}</span>${!s.cancelled&&!s.opened_at&&s.chosen==null?`<br><button class="x" data-cancel="${s.id}">Cancel</button>`:''}${!s.cancelled?`<br><button class="given ${given?'on':''}" data-given="${s.id}" aria-pressed="${!!given}">${given?'✓ Given '+new Date(given).toLocaleDateString('en-US',{month:'short',day:'numeric'}):ready?'☐ Mark as given':'☐ Given'}</button>`:''}</span></li>`}).join('');
   return `<div class="card"><h2>📜 Surprises sent</h2>${li?`<ul class="hist">${li}</ul>`:'<p class="s">Nothing sent yet.</p>'}</div>`;
 }
 function settingsCard(){
   return `<div class="card c8"><h2>⚙️ Settings</h2>
-    <div class="row"><label class="f"><span>Monthly budget ($, 0 = no cap)</span><input type="number" id="setBudget" min="0" value="${esc(settings.budget)}"></label>
+    <div class="row">
     <label class="f"><span>Suggest a surprise after a streak of (days)</span><input type="number" id="setStreak" min="1" value="${esc(settings.streakGoal)}"></label>
     <label class="f"><span>Streak counts</span><select id="setKind"><option value="good" ${sMin()===1?'selected':''}>Good days (6 or more)</option><option value="perfect" ${sMin()===2?'selected':''}>Perfect days (all 12)</option></select></label>
     <label class="f"><span>Sign notes as</span><input type="text" id="setFrom" value="${esc(settings.fromName)}" maxlength="30"></label></div>
@@ -324,7 +356,7 @@ function catalogCard(){
   const groups=RANGES.map(r=>{const it=cat.map((c,i)=>[c,i]).filter(([c])=>rangeOf(c.price).id===r.id).sort((x,y)=>(+x[0].price||0)-(+y[0].price||0));
     return it.length?`<div class="grp"><h3>${r.name} <span class="s">${r.sub} · ${it.length}</span></h3><div class="cat">${it.map(([c,i])=>row(c,i)).join('')}</div></div>`:''}).join('');
   return `<div class="card" id="catCard"><h2>🛍️ My catalog <span class="s" id="catMsg"></span></h2>
-    <p class="s" style="margin:0 0 8px">Grouped by price. Changes save by themselves. Emoji is optional (no emoji shows 🎁).</p>
+    <p class="s" style="margin:0 0 8px">Surprises can only be sent from this list. Grouped by price. Changes save by themselves. Emoji is optional (no emoji shows 🎁).</p>
     <form class="row addrow" id="addForm"><button type="button" class="eb ${newEmo?'':'none'}" data-emo="new" id="newEmoB" aria-label="Choose an emoji">${showE(newEmo)}</button>
       <label class="f"><span>New item</span><input type="text" id="newTitle" placeholder="e.g. Sushi night" maxlength="60" required></label>
       <label class="f" style="max-width:130px;flex:none"><span>Price ($)</span><input type="number" id="newPrice" min="0" step="1" placeholder="0" required></label>
@@ -333,14 +365,38 @@ function catalogCard(){
     ${groups?`<div class="grps">${groups}</div>`:'<p class="s">No items yet. Add your first one above.</p>'}</div>`;
 }
 let newEmo='';
-const pickerHTML=i=>`<div class="emop" role="group" aria-label="Emoji">${EMOJIS.map(e=>`<button data-set="${i}" data-e="${e}">${e}</button>`).join('')}<button data-set="${i}" data-e="" class="noe">No emoji</button></div>`;
+function shrink(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const m=1200,k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};img.onerror=rej;img.src=u})}
+function openPreview(){
+  const cat=settings.catalog||[],note=$('sNote')?.value.trim()||'So proud of you! Keep it up 💛',from=settings.fromName||'Joel';
+  let p;
+  if(mode==='choice'){const it=picked.length===3?picked.map(i=>cat[i]):cat.slice(0,3);while(it.length<3)it.push({emoji:['☕','💐','📚'][it.length],title:['Coffee date','Fresh flowers','A new book'][it.length]});
+    p={kind:'choice',emoji:'🎁',title:'Pick a surprise',options:it.map(c=>({emoji:c.emoji||'',title:c.title})),note,from_name:from}}
+  else if(mode==='note'){p={kind:'note',emoji:'💌',title:'',options:[],note:$('sNote')?.value.trim()||'Thinking of you 💛',from_name:from,image:noteImg||null}}
+  else{const c=cat[picked[0]]||cat[0]||{emoji:'🍽️',title:'Dinner at your favorite place'};p={kind:'gift',emoji:c.emoji||'🎁',title:c.title,options:[],note,from_name:from}}
+  const img=p.image;if(img)p.image='wait';
+  const w=window.open('./#preview='+encodeURIComponent(JSON.stringify(p)),'yachyPreview','width=820,height=1100');
+  if(img&&w){const send=e=>{if(e.source===w&&e.data==='yachy-preview-ready'){w.postMessage({yachyPreviewImage:img},location.origin);removeEventListener('message',send)}};addEventListener('message',send)}
+}
+let EMO=null,emoLoading=false;
+function loadEmo(){if(EMO||emoLoading)return;emoLoading=true;fetch('emojis.json').then(r=>r.json()).then(j=>{EMO=j;document.querySelectorAll('.emop').forEach(fillEmo)}).catch(()=>{emoLoading=false})}
+const eBtn=(i,e)=>`<button type="button" data-set="${i}" data-e="${e}" title="${e}">${e}</button>`;
+function emoGrid(i,q){
+  q=q.trim().toLowerCase();
+  if(!q)return `<h4>Popular</h4>${['🍽️',...EMOJIS].map(e=>eBtn(i,e)).join('')}`+(EMO?EMO.map(([g,a])=>`<h4>${esc(g)}</h4>${a.map(([e])=>eBtn(i,e)).join('')}`).join(''):'<h4>Loading all emojis…</h4>');
+  if(!EMO)return '<h4>Loading…</h4>';
+  const w=q.split(/\s+/),hits=[];for(const [,a] of EMO)for(const [e,k] of a)if(w.every(x=>k.includes(x)))hits.push(e);
+  return hits.length?hits.slice(0,400).map(e=>eBtn(i,e)).join(''):'<h4>No emoji found. Try another word.</h4>';
+}
+function fillEmo(box){box.querySelector('.emog').innerHTML=emoGrid(box.dataset.for,box.querySelector('.emoq').value)}
+const pickerHTML=i=>{loadEmo();setTimeout(()=>document.querySelector('.emoq')?.focus(),0);return `<div class="emop" data-for="${i}"><div class="emotop"><input type="search" class="emoq" placeholder="Search emojis, like restaurant, cake, spa" aria-label="Search emojis"><button type="button" data-set="${i}" data-e="" class="noe">No emoji</button></div><div class="emog">${emoGrid(i,'')}</div></div>`};
 let lastRender=0;
 function render(){
-  lastRender=Date.now();
+  lastRender=Date.now();const nv=$('sNote')?.value;
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
-  $('main').innerHTML=bannerCard()+(tab==='ov'?statsCard()+dayCard(sel)+calCard():tab==='send'?sendCard()+`<div class="c4 side">${budgetCard()}${histCard()}</div>`:tab==='cat'?catalogCard():settingsCard());
+  $('main').innerHTML=bannerCard()+(tab==='ov'?statsCard()+dayCard(sel)+calCard():tab==='send'?sendCard()+`<div class="c4 side">${histCard()}</div>`:tab==='cat'?catalogCard():settingsCard());
+  if(nv&&$('sNote'))$('sNote').value=nv;
 }
-function shuffle(){const a=(settings.catalog||[]).map((c,i)=>[c,i]).filter(([c])=>filt==='all'||rangeOf(c.price).id===filt).map(x=>x[1]),n=a.length;for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}picked=a.slice(0,3)}
+function shuffle(){const a=(settings.catalog||[]).map((c,i)=>[c,i]).filter(([c])=>filt==='all'||rangeOf(c.price).id===filt).map(x=>x[1]),n=a.length;for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}picked=a.slice(0,mode==='choice'?3:1)}
 
 /* ---------- actions ---------- */
 async function saveSettings(){
@@ -356,35 +412,38 @@ $('main').addEventListener('click',async e=>{
   if(t.dataset.emo!=null){readCatalog();const k=t.dataset.emo==='new'?'new':+t.dataset.emo;emo=emo===k?null:k;keepNew(()=>render());return}
   if(t.dataset.set!=null){const e2=t.dataset.e;if(t.dataset.set==='new'){newEmo=e2;emo=null;keepNew(()=>render());return}
     readCatalog();const c=settings.catalog[+t.dataset.set];if(c)c.emoji=e2;emo=null;render();saveCat();return}
-  if(t.dataset.mode){mode=t.dataset.mode;sendSure=false;flash='';render();return}
+  if(t.dataset.mode){if(mode!==t.dataset.mode)picked=[];mode=t.dataset.mode;sendSure=false;flash='';render();return}
   if(t.dataset.shuffle){shuffle();render();return}
   if(t.dataset.del){readCatalog();const i=+t.dataset.del;settings.catalog.splice(i,1);picked=picked.filter(x=>x!==i).map(x=>x>i?x-1:x);emo=null;render();saveCat();return}
+  if(t.dataset.given){const g=settings.given=settings.given||{};if(g[t.dataset.given])delete g[t.dataset.given];else g[t.dataset.given]=new Date().toISOString();render();try{await saveSettings()}catch(err){}return}
+  if(t.id==='pvBtn'){openPreview();return}
+  if(t.dataset.rmpic){noteImg='';render();return}
   if(t.dataset.cancel){t.disabled=true;try{await api('surprises?id=eq.'+t.dataset.cancel,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({cancelled:true})});await load()}catch(err){}render();return}
   if(t.id==='setSave'){
     readCatalog();
-    settings.budget=Math.max(0,+$('setBudget').value||0);settings.streakGoal=Math.max(1,+$('setStreak').value||7);settings.fromName=$('setFrom').value.trim()||'Joel';settings.streakKind=$('setKind').value;
+    settings.streakGoal=Math.max(1,+$('setStreak').value||7);settings.fromName=$('setFrom').value.trim()||'Joel';settings.streakKind=$('setKind').value;
     try{await saveSettings();render();$('setMsg').textContent='Saved.';$('setMsg').className='msg ok'}catch(err){$('setMsg').textContent='Could not save. Has your assistant run surprises.sql?'}
     return}
   if(t.id==='sBtn'){
     const note=$('sNote').value.trim(),cat=settings.catalog;let row,costs;
     if(mode==='choice'){if(picked.length!==3)return;row={kind:'choice',options:picked.map(i=>({emoji:cat[i].emoji||'',title:cat[i].title})),emoji:'🎁',title:'Pick a surprise'};costs=picked.map(i=>+cat[i].price||0)}
-    else{const title=$('sTitle').value.trim();if(!title){$('sMsg').textContent='Write what the gift is.';return}row={kind:'gift',emoji:$('sEmoji').value.trim()||'🎁',title,options:[]};costs=[+$('sCost').value||0]}
-    const b=+settings.budget||0,cost=Math.max(...costs);
-    if(b>0&&spentThisMonth()+cost>b&&!sendSure){sendSure=true;t.textContent='Over budget. Tap again to send anyway';return}
+    else if(mode==='note'){if(!note&&!noteImg){$('sMsg').textContent='Write a note or add a picture.';return}row={kind:'note',emoji:'💌',title:'',options:[],image:noteImg||null};costs=null}
+    else{if(picked.length!==1)return;const it=cat[picked[0]];row={kind:'gift',emoji:it.emoji||'🎁',title:it.title,options:[]};costs=[+it.price||0]}
     t.disabled=true;t.textContent='Sending…';
     try{
       const [s]=await api('surprises',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({...row,note,from_name:settings.fromName})});
-      await api('surprise_costs',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({surprise_id:s.id,costs})});
-      sendSure=false;picked=[];flash='Sent! She\'ll see it the next time she opens her app.';await load();render();setTimeout(()=>{flash=''},4000);
+      if(costs)await api('surprise_costs',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({surprise_id:s.id,costs})});
+      sendSure=false;picked=[];noteImg='';$('sNote').value='';flash='Sent! She\'ll see it the next time she opens her app.';await load();render();setTimeout(()=>{flash=''},4000);
     }catch(err){t.disabled=false;t.textContent='Send to Yachy';$('sMsg').textContent='Could not send. Check the internet, or ask your assistant to run surprises.sql.'}
   }
 });
 $('main').addEventListener('change',async e=>{
   const t=e.target;
-  if(t.dataset.pick!=null){const i=+t.dataset.pick;if(t.checked){if(picked.length>=3){t.checked=false;return}picked.push(i)}else picked=picked.filter(x=>x!==i);sendSure=false;render();return}
-  if(t.id==='sCost'){sendSure=false}
+  if(t.id==='sPic'&&t.files[0]){try{noteImg=await shrink(t.files[0])}catch(err){$('sMsg').textContent='That picture could not be read. Try another one.';return}render();return}
+  if(t.dataset.pick!=null){const i=+t.dataset.pick;if(mode==='gift'){picked=[i];sendSure=false;render();return}if(t.checked){if(picked.length>=3){t.checked=false;return}picked.push(i)}else picked=picked.filter(x=>x!==i);sendSure=false;render();return}
   if(t.dataset.c!=null){readCatalog();if(t.dataset.k==='price')render();saveCat()}
 });
+$('main').addEventListener('input',e=>{if(e.target.classList.contains('emoq'))fillEmo(e.target.closest('.emop'))});
 $('main').addEventListener('submit',e=>{
   if(e.target.id!=='addForm')return;e.preventDefault();readCatalog();
   const title=$('newTitle').value.trim();if(!title)return;

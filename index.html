@@ -125,6 +125,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .gift .note p{margin:0;white-space:pre-wrap}
 .gift .gbtn{margin-top:18px;background:var(--coral);color:#fff;border-radius:22px;min-height:58px;padding:0 36px;font-size:20px;font-weight:800;box-shadow:0 10px 20px -8px var(--coral)}
 .gift .gbtn:disabled{opacity:.5}
+.gift .gpic{display:block;max-width:100%;max-height:55dvh;margin:0 auto;border-radius:22px;box-shadow:0 10px 24px -12px rgba(0,0,0,.4)}
 .gift .later{display:block;margin:10px auto 0;color:var(--soft);font-size:15px;min-height:40px}
 .gift .opts{display:grid;gap:10px;margin-top:14px}
 .gift .opt{display:flex;align-items:center;gap:14px;border:3px solid var(--line);border-radius:22px;padding:12px 16px;text-align:left;font-size:19px;min-height:70px;background:var(--bg);transition:transform .15s}
@@ -951,6 +952,8 @@ window.yachyCalCard=()=>{
 };
 
 /* ---- surprises from Joel's dashboard ---- */
+let PREVIEW=null;try{const m=location.hash.match(/^#preview=(.+)$/);if(m)PREVIEW=JSON.parse(decodeURIComponent(m[1]))}catch(e){}
+const ENV='<svg class="box" viewBox="0 0 100 100" aria-hidden="true"><rect x="10" y="26" width="80" height="56" rx="8" fill="#ffe1ea" stroke="#ff8fb1" stroke-width="3"/><path d="M12 30l38 28 38-28" fill="none" stroke="#ff8fb1" stroke-width="3" stroke-linejoin="round"/><path d="M50 66c-7-5-12-9-12-14a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 5-5 9-12 14z" fill="#ff6f8f"/></svg>';
 const BOX='<svg class="box" viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="40" width="72" height="52" rx="8" fill="#ff8fb1"/><rect x="8" y="28" width="84" height="18" rx="6" fill="#ff6f8f"/><rect x="44" y="28" width="12" height="64" fill="#ffd75e"/><path d="M50 28c-8-14-26-16-26-6 0 8 16 8 26 6zM50 28c8-14 26-16 26-6 0 8-16 8-26 6z" fill="#ffd75e" stroke="#f0b400" stroke-width="2"/><circle cx="50" cy="27" r="5" fill="#f0b400"/><circle cx="26" cy="62" r="3" fill="#fff" opacity=".7"/><circle cx="72" cy="76" r="3" fill="#fff" opacity=".7"/></svg>';
 let gq=[],gcur=null,gsel=null,gbusy=false;
 const gEl=document.getElementById('gift'),gB=document.getElementById('giftB');
@@ -959,14 +962,16 @@ const noteHTML=g=>g.note?`<div class="note"><b>A note from ${esc(g.from_name||'J
 function gshowNext(){
   if(gcur||!gq.length||document.documentElement.classList.contains('locked'))return;
   gcur=gq.shift();gsel=null;
-  gB.innerHTML=`${BOX}<h3>A surprise for you!</h3><p class="from">From ${esc(gcur.from_name||'Joel')}</p><button class="gbtn" data-gopen="1">Open it</button><button class="later" data-glater="1">Later</button>`;
+  gB.innerHTML=(gcur.kind==='note'?`${ENV}<h3>Something for you!</h3>`:`${BOX}<h3>A surprise for you!</h3>`)+`<p class="from">From ${esc(gcur.from_name||'Joel')}</p><button class="gbtn" data-gopen="1">Open it</button><button class="later" data-glater="1">Later</button>`;
   gEl.classList.add('show');
 }
-async function gpatch(body){try{await fetch(`${SB}/rest/v1/surprises?id=eq.${gcur.id}`,{method:'PATCH',headers:{...await AH(),Prefer:'return=minimal'},body:JSON.stringify(body)})}catch(e){}}
+async function gpatch(body){if(PREVIEW)return;try{await fetch(`${SB}/rest/v1/surprises?id=eq.${gcur.id}`,{method:'PATCH',headers:{...await AH(),Prefer:'return=minimal'},body:JSON.stringify(body)})}catch(e){}}
 function gpaint(){
   const g=gcur;
   if(g.kind==='choice'){
     gB.innerHTML=`<h3>Pick one!</h3><p class="from">Choose the surprise you want most.</p><div class="opts">${(g.options||[]).map((o,i)=>`<button class="opt" data-gopt="${i}" aria-pressed="${gsel===i}"><span>${esc(o.emoji||'🎁')}</span>${esc(o.title||'')}</button>`).join('')}</div>${noteHTML(g)}<button class="gbtn" data-gpick="1" ${gsel==null||gbusy?'disabled':''}>${gsel==null?'Tap one to pick it':'I pick this one!'}</button><button class="later" data-glater="1">Decide later</button>`;
+  }else if(g.kind==='note'){
+    gB.innerHTML=`${g.image&&g.image!=='wait'?`<img class="gpic" src="${esc(g.image)}" alt="A picture from ${esc(g.from_name||'Joel')}">`:''}${g.note?`<div class="note"><b>From ${esc(g.from_name||'Joel')}</b><p>${esc(g.note)}</p></div>`:''}<button class="gbtn" data-gdone="1">❤️ Thank you!</button>`;
   }else{
     gB.innerHTML=`<div class="em">${esc(g.emoji||'🎁')}</div><h3>${esc(g.title||'A surprise!')}</h3>${noteHTML(g)}<button class="gbtn" data-gdone="1">Thank you!</button>`;
   }
@@ -974,7 +979,7 @@ function gpaint(){
 function gclose(){gEl.classList.remove('show');gcur=null;setTimeout(gshowNext,600)}
 gEl.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||!gcur)return;
-  if(b.dataset.gopen){confetti();if(gcur.kind!=='choice')gpatch({opened_at:new Date().toISOString()});gpaint();return}
+  if(b.dataset.gopen){if(gcur.kind!=='note')confetti();if(gcur.kind!=='choice')gpatch({opened_at:new Date().toISOString()});gpaint();return}
   if(b.dataset.glater){gq=[];gclose();return}
   if(b.dataset.gopt!=null){gsel=+b.dataset.gopt;gpaint();return}
   if(b.dataset.gpick&&gsel!=null){gbusy=true;gpaint();const now=new Date().toISOString();await gpatch({chosen:gsel,chosen_at:now,opened_at:now});gbusy=false;
@@ -984,14 +989,24 @@ gEl.addEventListener('click',async e=>{
 async function loadGifts(){
   if(!session)return;
   try{
-    const r=await fetch(`${SB}/rest/v1/surprises?select=id,kind,emoji,title,note,from_name,options,chosen,opened_at&or=(opened_at.is.null,and(kind.eq.choice,chosen.is.null))&order=created_at.asc`,{headers:await AH()});
+    const r=await fetch(`${SB}/rest/v1/surprises?select=*&or=(opened_at.is.null,and(kind.eq.choice,chosen.is.null))&order=created_at.asc`,{headers:await AH()});
     if(!r.ok)return;const rows=await r.json();
     gq=rows.filter(x=>!gcur||x.id!==gcur.id);gshowNext();
   }catch(e){}
 }
-setInterval(()=>{if(!document.hidden)loadGifts()},5*60*1000);
+setInterval(()=>{if(!document.hidden&&!PREVIEW)loadGifts()},5*60*1000);
+if(PREVIEW){
+  /* preview from the admin dashboard: show the pop-up on a sample day, save nothing */
+  lockApp(false);$('acct').textContent='Preview of what Yachy sees. Nothing is saved.';
+  const again=()=>{gq=[{...PREVIEW,id:'preview'}];gshowNext()};
+  addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&typeof e.data.yachyPreviewImage==='string'&&/^data:image\//.test(e.data.yachyPreviewImage)){PREVIEW.image=e.data.yachyPreviewImage;if(gcur&&gcur.id==='preview')gcur.image=PREVIEW.image}});
+  if(PREVIEW.image==='wait'&&window.opener)window.opener.postMessage('yachy-preview-ready',location.origin);
+  setTimeout(again,700);
+  gEl.addEventListener('click',e=>{if(e.target.closest('[data-gdone],[data-glater]'))setTimeout(()=>{if(!gcur)$('acct').innerHTML='Preview finished. <button id="pvAgain">Show it again</button>';const b=$('pvAgain');if(b)b.onclick=again},700)});
+}
 /* start: show the app only when signed in */
-if(sb){
+if(PREVIEW){}
+else if(sb){
   sb.auth.onAuthStateChange((ev,s)=>{
     session=s;
     if(ev==='PASSWORD_RECOVERY'){lockApp(true);gshow('newpass');return}
