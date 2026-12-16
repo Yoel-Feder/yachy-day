@@ -251,11 +251,11 @@ html.locked .gate{display:grid}
 <div class="gift" id="gift" role="dialog" aria-modal="true" aria-label="A surprise for you"><div class="gb" id="giftB"></div></div>
 <div class="party" id="party" role="dialog" aria-modal="true"><div>
   <svg viewBox="-80 -80 160 160" aria-hidden="true"><g fill="#ffe57a"><rect x="-6" y="-78" width="12" height="22" rx="6"/><rect x="-6" y="-78" width="12" height="22" rx="6" transform="rotate(45)"/><rect x="-6" y="-78" width="12" height="22" rx="6" transform="rotate(90)"/><rect x="-6" y="-78" width="12" height="22" rx="6" transform="rotate(135)"/><rect x="-6" y="-78" width="12" height="22" rx="6" transform="rotate(180)"/><rect x="-6" y="-78" width="12" height="22" rx="6" transform="rotate(225)"/><rect x="-6" y="-78" width="12" height="22" rx="6" transform="rotate(270)"/><rect x="-6" y="-78" width="12" height="22" rx="6" transform="rotate(315)"/></g><circle r="46" fill="#ffd75e"/><path d="M-24 -6 q6 -8 12 0 M12 -6 q6 -8 12 0" fill="none" stroke="#7a3b1c" stroke-width="5" stroke-linecap="round"/><circle cx="-28" cy="12" r="8" fill="#ff8f7a" opacity=".6"/><circle cx="28" cy="12" r="8" fill="#ff8f7a" opacity=".6"/><path d="M-16 10 Q0 30 16 10Z" fill="#7a3b1c"/></svg>
-  <h3>All done today!</h3><p id="partyMsg">Amazing job, Yachy.</p><button id="partyClose">Yay!</button>
+  <h3>Perfect day!</h3><p id="partyMsg">Amazing job, Yachy.</p><button id="partyClose">Yay!</button>
 </div></div>
 <script>
 {
-const KEY='yachy-day-v1', GOAL=30, CREAM_FROM='2026-12-15', need=k=>k<CREAM_FROM?7:12;
+const KEY='yachy-day-v1', GOAL=30, CREAM_FROM='2026-12-15', need=k=>k<CREAM_FROM?7:12, half=k=>k<CREAM_FROM?4:6;
 const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const ART={
  wake:'<svg viewBox="0 0 64 64"><path d="M13 15l-5 5M51 15l5 5" stroke="#e8553f" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="35" r="21" fill="#ff6f61"/><circle cx="32" cy="35" r="15" fill="#fff"/><path d="M32 26v10l6 4" stroke="#3b2430" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M19 54l-3 4M45 54l3 4" stroke="#e8553f" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="12" r="4" fill="#ffd75e"/></svg>',
@@ -292,7 +292,7 @@ function score(d){
 }
 function streak(){
   let n=0,d=new Date();
-  const full=x=>{const k=keyOf(x);return score(store.days[k])>=need(k)};
+  const full=x=>{const k=keyOf(x);return score(store.days[k])>=half(k)};
   if(!full(d))d.setDate(d.getDate()-1);
   while(full(d)){n++;d.setDate(d.getDate()-1)}
   return n;
@@ -301,8 +301,8 @@ function streak(){
 const taskCard=(id,d)=>{const on=!!d.done[id],[t,s]=SIMPLE[id];
   return `<button class="card task ${on?'on':''}" style="--tint:${TINT[id]}" data-task="${id}" aria-pressed="${on}"><span class="row"><span class="art">${ART[id]}</span><span class="tick">${CHECK}</span></span><span><span class="t">${t}</span><span class="s">${on&&d.at[id]?'Done at '+d.at[id]:s}</span></span></button>`};
 
-const star=(sc,k)=>{const full=sc>=need(k),f=full?'#ffd75e':sc>0?'#ffe9a8':'var(--line)';
-  return `<svg viewBox="0 0 50 50"><path d="M25 4l6.2 12.6 13.9 2-10 9.8 2.4 13.8L25 35.7l-12.5 6.5 2.4-13.8-10-9.8 13.9-2z" style="fill:${f}" stroke="${full?'#f0b400':'none'}" stroke-width="2" stroke-linejoin="round"/>${full?'<circle cx="20" cy="24" r="1.8" fill="#7a3b1c"/><circle cx="30" cy="24" r="1.8" fill="#7a3b1c"/><path d="M21 29q4 3 8 0" stroke="#7a3b1c" stroke-width="1.8" fill="none" stroke-linecap="round"/>':`<text x="25" y="30" text-anchor="middle" font-family="Fredoka" font-size="12" font-weight="600" style="fill:${sc>0?'#a06c00':'var(--soft)'}">${sc}</text>`}</svg>`};
+const star=(sc,k)=>{const full=sc>=need(k),good=sc>=half(k),f=full||good?'#ffd75e':sc>0?'#ffe9a8':'var(--line)';
+  return `<svg viewBox="0 0 50 50"><path d="M25 4l6.2 12.6 13.9 2-10 9.8 2.4 13.8L25 35.7l-12.5 6.5 2.4-13.8-10-9.8 13.9-2z" style="fill:${f}" stroke="${full||good?'#f0b400':'none'}" stroke-width="2" stroke-linejoin="round"/>${full?'<circle cx="20" cy="24" r="1.8" fill="#7a3b1c"/><circle cx="30" cy="24" r="1.8" fill="#7a3b1c"/><path d="M21 29q4 3 8 0" stroke="#7a3b1c" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M44 2l1.4 3 3 1.4-3 1.4-1.4 3-1.4-3-3-1.4 3-1.4zM6 34l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z" fill="#ff8fb1"/>':`<text x="25" y="30" text-anchor="middle" font-family="Fredoka" font-size="12" font-weight="600" style="fill:${good?'#7a3b1c':sc>0?'#a06c00':'var(--soft)'}">${sc}</text>`}</svg>`};
 
 const drop=on=>`<svg viewBox="0 0 26 32"><path d="M13 2C9 9 3 14 3 20a10 10 0 0 0 20 0c0-6-6-11-10-18z" style="fill:${on?'#4aa8ff':'var(--line)'}"/>${on?'<ellipse cx="9" cy="20" rx="2.5" ry="4" fill="#fff" opacity=".6"/>':''}</svg>`;
 
@@ -350,7 +350,7 @@ function render(){
         <div class="drops" aria-hidden="true">${Array.from({length:Math.ceil(GOAL/4)},(_,i)=>drop(d.water>=Math.min(GOAL,(i+1)*4))).join('')}</div>
         <span class="s">${d.water>=GOAL?'Goal reached! So refreshing.':`${GOAL-d.water} oz to go`}</span>
         <div class="wbtns"><button class="wb" data-water="8">+ Cup (8 oz)</button><button class="wb" data-water="4">+ Sip (4 oz)</button><button class="wb ghost" data-water="-4" aria-label="Undo 4 ounces">Undo</button></div></div></div>`+
-    `<div class="card wide week"><div class="top"><span class="grow"><h2>This week</h2><span class="s">A gold star for every day everything is done</span></span></div>
+    `<div class="card wide week"><div class="top"><span class="grow"><h2>This week</h2><span class="s">A gold star for a good day (6 done), a smiley star for a perfect day (all done)</span></span></div>
       <div class="days">${week.map(x=>{const k=keyOf(x);return `<div class="${k===today?'today':''}">${star(score(store.days[k]),k)}<span>${k===today?'Today':x.toLocaleDateString('en-US',{weekday:'short'})}</span></div>`}).join('')}</div></div>`+(window.yachyRemindCard?window.yachyRemindCard():'');
 
   const TASKS=need(today),sc=score(d), p=sc/TASKS;
@@ -388,10 +388,11 @@ function change(fn,el,sel){
   const after=score(day()),again=sel&&document.querySelector(sel);
   if(again&&!wasOn)again.classList.add('bounce');
   if(!wasOn&&!reduce&&!el.classList.contains('ghost'))burst(r.left+r.width/2,r.top+r.height/2,after>before?34:12,after>before?9:5);
-  const TASKS=need(today);
+  const TASKS=need(today),H=half(today);
+  if(before<H&&after>=H&&after<TASKS){const s=streak();setTimeout(()=>{toast(s>1?`⭐ Good day! That's ${s} in a row.`:'⭐ Good day! Keep going for a perfect day.');burst(innerWidth/2,innerHeight*.3,70,12)},300)}
   if(before<TASKS&&after>=TASKS){
     const s=streak();
-    document.getElementById('partyMsg').textContent=s>1?`That's ${s} days in a row. Keep it going!`:'Amazing job, Yachy. See you tomorrow!';
+    document.getElementById('partyMsg').textContent=s>1?`Everything is done! That's ${s} good days in a row.`:'Everything is done. Amazing job, Yachy!';
     setTimeout(()=>{document.getElementById('party').classList.add('show');burst(innerWidth/2,innerHeight*.4,160,17)},350);
   }
 }
