@@ -5,8 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Yachy's day · Admin</title>
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="admin-icon-192.png">
+<link rel="apple-touch-icon" href="admin-icon-180.png">
+<link rel="manifest" href="admin.webmanifest">
+<meta name="theme-color" content="#ff6f8f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Yachy Admin">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -109,6 +113,7 @@ textarea{min-height:84px;resize:vertical}
 #gate .btn{width:100%;margin-top:6px}
 #gate .lnk{color:var(--sky);margin-top:12px;display:block;width:100%;text-align:center;font-size:15px}
 [hidden]{display:none!important}
+.inst{background:#fff;color:#e0457a;border-radius:14px;padding:8px 14px;font-weight:800;font-size:14px;align-self:center;white-space:nowrap}
 /* ---------- desktop (sized for a normal Windows screen) ---------- */
 body{font-size:16px}
 header{padding:calc(14px + env(safe-area-inset-top)) 28px 0}
@@ -202,7 +207,7 @@ textarea{min-height:90px}
   </form>
 </section>
 
-<header><div class="in"><h1>Yachy's day <small>Admin dashboard</small></h1><nav class="tabs" id="tabs" role="tablist"><button data-tab="ov" aria-selected="true"><i>🏠</i>Overview</button><button data-tab="send" aria-selected="false"><i>🎁</i>Send a surprise</button><button data-tab="cat" aria-selected="false"><i>🛍️</i>My catalog</button><button data-tab="set" aria-selected="false"><i>⚙️</i>Settings</button></nav><span class="who" id="who"></span></div></header>
+<header><div class="in"><h1>Yachy's day <small>Admin dashboard</small></h1><nav class="tabs" id="tabs" role="tablist"><button data-tab="ov" aria-selected="true"><i>🏠</i>Overview</button><button data-tab="send" aria-selected="false"><i>🎁</i>Send a surprise</button><button data-tab="cat" aria-selected="false"><i>🛍️</i>My catalog</button><button data-tab="set" aria-selected="false"><i>⚙️</i>Settings</button></nav><button class="inst" id="instBtn" hidden>⬇ Install app</button><span class="who" id="who"></span></div></header>
 <main id="main">
   <div class="card" id="loading"><span class="s">Loading her day…</span></div>
 </main>
@@ -212,6 +217,29 @@ textarea{min-height:90px}
 (()=>{
 const SB='https://rrvdvsyxtrsioxzuoiug.supabase.co',PK='sb_publishable_tP1bXMxqnSorhSO4WXkukA_Zgvy9v5r';
 const H={apikey:PK,'Content-Type':'application/json'};
+let instEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;$('instBtn').hidden=false});
+addEventListener('appinstalled',()=>{$('instBtn').hidden=true;instEvt=null});
+document.getElementById('instBtn').onclick=async()=>{if(!instEvt)return;instEvt.prompt();await instEvt.userChoice.catch(()=>{});instEvt=null;$('instBtn').hidden=true};
+const VAPID='BLWZ1MPW9cN3vqtPXG5R85oCePa7F-MCFxs1jtTwpD-vu9xDH8IrBXa-5hErBK3CfSy5ufuDQFitRuMH0sbBSA4';
+const pushOK='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+let swReg=null,pushState='off',pushErr='';
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{scope:'./'}).then(r=>{swReg=r;checkPush()}).catch(()=>{});
+const b64=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function checkPush(){
+  if(!pushOK)pushState='unsupported';else if(Notification.permission==='denied')pushState='blocked';
+  else{const sub=swReg&&await swReg.pushManager.getSubscription().catch(()=>null);pushState=sub&&Notification.permission==='granted'?'on':'off';if(sub&&session)saveSub(sub).catch(()=>{})}
+  if(typeof tab!=='undefined'&&tab==='set'&&!document.documentElement.classList.contains('locked'))render();
+}
+const saveSub=async sub=>api('admin_push',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({endpoint:sub.endpoint,subscription:sub.toJSON()})});
+async function turnOnPush(){
+  pushErr='';pushState='busy';render();
+  try{const perm=await Notification.requestPermission();if(perm!=='granted'){pushState=perm==='denied'?'blocked':'off';render();return}
+    const r=swReg||await navigator.serviceWorker.ready;
+    const sub=await r.pushManager.getSubscription()||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(VAPID)});
+    await saveSub(sub);pushState='on';
+  }catch(e){pushState='off';pushErr=e&&e.status===404?'Ask your assistant to run surprises-notes.sql first.':'That didn\'t work. Try again.'}
+  render();
+}
 const URL_=location.origin+location.pathname;
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -348,7 +376,14 @@ function settingsCard(){
     <label class="f"><span>Streak counts</span><select id="setKind"><option value="good" ${sMin()===1?'selected':''}>Good days (6 or more)</option><option value="perfect" ${sMin()===2?'selected':''}>Perfect days (all 12)</option></select></label>
     <label class="f"><span>Sign notes as</span><input type="text" id="setFrom" value="${esc(settings.fromName)}" maxlength="30"></label></div>
     <div class="row"><button class="btn" id="setSave">Save settings</button></div>
-    <div class="msg" id="setMsg" role="status"></div></div>`;
+    <div class="msg" id="setMsg" role="status"></div></div>
+  <div class="card c4"><h2>🔔 Alerts on this device</h2>
+    <p class="s" style="margin:0 0 12px">Get a notification on this phone or computer when Yachy opens a surprise or picks one. Turn it on once on each device you use (your Android phone and your PC).</p>
+    ${pushState==='on'?'<p><b>✓ Alerts are on for this device.</b></p><button class="btn alt" id="pushTest">Send me a test alert</button>'
+     :pushState==='blocked'?'<p class="s">Notifications are blocked for this site. Allow them in the browser\'s site settings (the lock icon next to the address), then reload.</p>'
+     :pushState==='unsupported'?'<p class="s">This browser can\'t show alerts. Use Chrome or Edge.</p>'
+     :`<button class="btn" id="pushOn" ${pushState==='busy'?'disabled':''}>${pushState==='busy'?'Turning on…':'Turn on alerts'}</button>`}
+    <div class="msg" id="pushMsg" role="status">${esc(pushErr)}</div></div>`;
 }
 function catalogCard(){
   const cat=settings.catalog||[];
@@ -420,6 +455,8 @@ $('main').addEventListener('click',async e=>{
     try{await api('surprises?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({given_at:g[id]||null})})}catch(err){}
     return}
   if(t.id==='pvBtn'){openPreview();return}
+  if(t.id==='pushOn'){turnOnPush();return}
+  if(t.id==='pushTest'){t.disabled=true;try{const r=await fetch('https://yachy-reminders.devmanner.workers.dev/surprise/test',{method:'POST',headers:{Authorization:'Bearer '+session.access_token}});$('pushMsg').textContent=r.ok?'Sent! It should pop up in a few seconds.':'The alert service isn\'t set up yet. Ask your assistant to do the alerts job.';$('pushMsg').className='msg'+(r.ok?' ok':'')}catch(e){$('pushMsg').textContent='The alert service isn\'t set up yet. Ask your assistant to do the alerts job.'}t.disabled=false;return}
   if(t.dataset.rmpic){noteImg='';render();return}
   if(t.dataset.cancel){t.disabled=true;try{await api('surprises?id=eq.'+t.dataset.cancel,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({cancelled:true})});await load()}catch(err){}render();return}
   if(t.id==='setSave'){
@@ -490,6 +527,7 @@ async function open_(){
   $('out').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}location.reload()};
   let ok=null;try{ok=await api('rpc/is_admin',{method:'POST',body:'{}'})}catch(e){ok=e.status===404?'nosql':false}
   if(ok!==true){$('main').innerHTML=`<div class="card"><h2>${ok==='nosql'?'Almost ready':'This account is not the admin'}</h2><p class="s">${ok==='nosql'?'Ask your assistant to run surprises.sql in Supabase, then reload this page.':'Sign in with the email your assistant set as admin in surprises.sql.'}</p></div>`;return}
+  checkPush();
   try{await load();render()}catch(e){$('main').innerHTML='<div class="card"><h2>Could not load</h2><p class="s">Check the internet and reload. If it keeps happening, ask your assistant to run surprises.sql.</p></div>'}
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&lastRender)localStorage.setItem(seenKey,String(lastRender))});
   addEventListener('pagehide',()=>{if(lastRender)localStorage.setItem(seenKey,String(lastRender))});

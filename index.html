@@ -977,7 +977,9 @@ function gshowNext(){
   gB.innerHTML=(gcur.kind==='note'?`${ENV}<h3>Something for you!</h3>`:`${BOX}<h3>A surprise for you!</h3>`)+`<p class="from">From ${esc(gcur.from_name||'Joel')}</p><button class="gbtn" data-gopen="1">Open it</button><button class="later" data-glater="1">Later</button>`;
   gEl.classList.add('show');
 }
-async function gpatch(body){if(PREVIEW)return;try{await fetch(`${SB}/rest/v1/surprises?id=eq.${gcur.id}`,{method:'PATCH',headers:{...await AH(),Prefer:'return=minimal'},body:JSON.stringify(body)})}catch(e){}}
+async function gpatch(body){if(PREVIEW)return;const id=gcur.id;try{await fetch(`${SB}/rest/v1/surprises?id=eq.${id}`,{method:'PATCH',headers:{...await AH(),Prefer:'return=minimal'},body:JSON.stringify(body)})}catch(e){}
+  /* let Joel know (push to his phone/PC through the reminder Worker) */
+  try{if(session)fetch(WORKER+'/surprise/event',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({id,action:body.chosen!=null?'picked':'opened'}),keepalive:true}).catch(()=>{})}catch(e){}}
 function gpaint(){
   const g=gcur;
   if(g.kind==='choice'){

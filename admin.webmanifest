@@ -1,0 +1,16 @@
+{
+  "id": "./admin.html",
+  "name": "Yachy's day · Admin",
+  "short_name": "Yachy Admin",
+  "description": "Joel's dashboard for Yachy's day: her progress, surprises and alerts.",
+  "start_url": "./admin.html",
+  "scope": "./admin",
+  "display": "standalone",
+  "background_color": "#fff6ef",
+  "theme_color": "#ff6f8f",
+  "icons": [
+    {"src": "admin-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "admin-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "admin-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
