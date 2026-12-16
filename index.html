@@ -112,6 +112,26 @@ h2{font-size:24px;font-weight:600;margin:0;line-height:1.1}
 .days .today span{color:var(--coral);font-weight:800}
 
 canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+.gift{position:fixed;inset:0;display:none;place-items:center;background:rgba(60,20,40,.42);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:30;padding:20px;overflow:hidden}
+.gift.show{display:grid}
+.gift .gb{position:relative;background:var(--card);border-radius:36px;padding:30px 26px 24px;text-align:center;width:min(460px,100%);max-height:calc(100dvh - 40px);overflow:auto;box-shadow:0 30px 60px -20px rgba(0,0,0,.45);animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
+.gift h3{font-family:Fredoka;font-size:34px;line-height:1.1;margin:8px 0 6px;font-weight:700}
+.gift .from{color:var(--soft);margin:0}
+.gift .box{width:150px;height:150px;margin:0 auto;animation:wob 1.6s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes wob{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-7deg)}80%{transform:rotate(6deg)}90%{transform:rotate(-3deg)}}
+.gift .em{font-size:96px;line-height:1.1;animation:pop .6s cubic-bezier(.34,1.56,.64,1)}
+.gift .note{background:light-dark(#fff6d8,#3a3014);border-radius:22px;padding:16px 18px;margin:16px 0 4px;text-align:left;font-size:18px;position:relative}
+.gift .note b{display:block;font-family:Fredoka;font-weight:600;color:light-dark(#a06c00,#ffd75e);font-size:15px;margin-bottom:4px}
+.gift .note p{margin:0;white-space:pre-wrap}
+.gift .gbtn{margin-top:18px;background:var(--coral);color:#fff;border-radius:22px;min-height:58px;padding:0 36px;font-size:20px;font-weight:800;box-shadow:0 10px 20px -8px var(--coral)}
+.gift .gbtn:disabled{opacity:.5}
+.gift .later{display:block;margin:10px auto 0;color:var(--soft);font-size:15px;min-height:40px}
+.gift .opts{display:grid;gap:10px;margin-top:14px}
+.gift .opt{display:flex;align-items:center;gap:14px;border:3px solid var(--line);border-radius:22px;padding:12px 16px;text-align:left;font-size:19px;min-height:70px;background:var(--bg);transition:transform .15s}
+.gift .opt span{font-size:38px;line-height:1}
+.gift .opt[aria-pressed=true]{border-color:var(--coral);background:light-dark(#fff0ec,#3a2226);transform:scale(1.03)}
+.gift .cf{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall 2.6s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 .party{position:fixed;inset:0;display:none;place-items:center;background:rgba(60,20,30,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:10;padding:20px}
 .party.show{display:grid}
 .party>div{background:var(--card);border-radius:36px;padding:30px 28px 26px;text-align:center;max-width:400px;box-shadow:0 30px 60px -20px rgba(0,0,0,.4);animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
@@ -228,6 +248,7 @@ html.locked .gate{display:grid}
   <div class="rfoot"><button class="rdone" id="rDone">Done, next kapitel</button></div>
 </div>
 <div class="rtoast" id="rToast" role="status"></div>
+<div class="gift" id="gift" role="dialog" aria-modal="true" aria-label="A surprise for you"><div class="gb" id="giftB"></div></div>
 <div class="party" id="party" role="dialog" aria-modal="true"><div>
   <svg viewBox="-80 -80 160 160" aria-hidden="true"><g fill="#ffe57a"><rect x="-6" y="-78" width="12" height="22" rx="6"/><rect x="-6" y="-78" width="12" height="22" rx="6" transform="rotate(45)"/><rect x="-6" y="-78" width="12" height="22" rx="6" transform="rotate(90)"/><rect x="-6" y="-78" width="12" height="22" rx="6" transform="rotate(135)"/><rect x="-6" y="-78" width="12" height="22" rx="6" transform="rotate(180)"/><rect x="-6" y="-78" width="12" height="22" rx="6" transform="rotate(225)"/><rect x="-6" y="-78" width="12" height="22" rx="6" transform="rotate(270)"/><rect x="-6" y="-78" width="12" height="22" rx="6" transform="rotate(315)"/></g><circle r="46" fill="#ffd75e"/><path d="M-24 -6 q6 -8 12 0 M12 -6 q6 -8 12 0" fill="none" stroke="#7a3b1c" stroke-width="5" stroke-linecap="round"/><circle cx="-28" cy="12" r="8" fill="#ff8f7a" opacity=".6"/><circle cx="28" cy="12" r="8" fill="#ff8f7a" opacity=".6"/><path d="M-16 10 Q0 30 16 10Z" fill="#7a3b1c"/></svg>
   <h3>All done today!</h3><p id="partyMsg">Amazing job, Yachy.</p><button id="partyClose">Yay!</button>
@@ -772,6 +793,7 @@ function unlock(){
   $('acctE').textContent=(session&&session.user&&session.user.email)||'';
   $('gOut').onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to sign out';return}signOut()};
   if(!started){started=true;check();pull(true);loadCal()}
+  setTimeout(loadGifts,1200);
 }
 async function signOut(){
   try{await sb.auth.signOut()}catch(e){}
@@ -832,7 +854,7 @@ async function pull(all){
   const [a,b]=await Promise.all([pullDays(all),pullState()]);
   if(a||b)API.render();
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session){if(dirty)push();if(sdirty)pushState();pull(false);loadCal()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session){if(dirty)push();if(sdirty)pushState();pull(false);loadCal();loadGifts()}});
 addEventListener('online',()=>{if(!session)return;if(dirty)push();if(sdirty)pushState()});
 
 /* service worker */
@@ -926,6 +948,47 @@ window.yachyCalCard=()=>{
   const connect=g&&g.connected===false?'<button class="gconn" data-gconn="1">Connect Google Calendar</button>':'';
   return `<div class="card full calc" style="--tint:light-dark(#ffe3dd,#4a2622)"><div class="top"><span class="art">${CAL_ART}</span><span class="grow"><h2>Today's calendar</h2><span class="s">Events, tasks and Jewish dates for today</span></span>${connect}</div><ul class="evs">${rows.join('')}${empty}</ul></div>`;
 };
+
+/* ---- surprises from Joel's dashboard ---- */
+const BOX='<svg class="box" viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="40" width="72" height="52" rx="8" fill="#ff8fb1"/><rect x="8" y="28" width="84" height="18" rx="6" fill="#ff6f8f"/><rect x="44" y="28" width="12" height="64" fill="#ffd75e"/><path d="M50 28c-8-14-26-16-26-6 0 8 16 8 26 6zM50 28c8-14 26-16 26-6 0 8-16 8-26 6z" fill="#ffd75e" stroke="#f0b400" stroke-width="2"/><circle cx="50" cy="27" r="5" fill="#f0b400"/><circle cx="26" cy="62" r="3" fill="#fff" opacity=".7"/><circle cx="72" cy="76" r="3" fill="#fff" opacity=".7"/></svg>';
+let gq=[],gcur=null,gsel=null,gbusy=false;
+const gEl=document.getElementById('gift'),gB=document.getElementById('giftB');
+function confetti(){const c=['#ff6f61','#ffd75e','#4aa8ff','#ff8fb1','#b79cff','#3cc98b'];for(let i=0;i<60;i++){const e=document.createElement('i');e.className='cf';e.style.left=Math.random()*100+'%';e.style.background=c[i%c.length];e.style.animationDelay=Math.random()*.8+'s';e.style.animationDuration=2+Math.random()*1.5+'s';gEl.appendChild(e);setTimeout(()=>e.remove(),4500)}}
+const noteHTML=g=>g.note?`<div class="note"><b>A note from ${esc(g.from_name||'Joel')}</b><p>${esc(g.note)}</p></div>`:'';
+function gshowNext(){
+  if(gcur||!gq.length||document.documentElement.classList.contains('locked'))return;
+  gcur=gq.shift();gsel=null;
+  gB.innerHTML=`${BOX}<h3>A surprise for you!</h3><p class="from">From ${esc(gcur.from_name||'Joel')}</p><button class="gbtn" data-gopen="1">Open it</button><button class="later" data-glater="1">Later</button>`;
+  gEl.classList.add('show');
+}
+async function gpatch(body){try{await fetch(`${SB}/rest/v1/surprises?id=eq.${gcur.id}`,{method:'PATCH',headers:{...await AH(),Prefer:'return=minimal'},body:JSON.stringify(body)})}catch(e){}}
+function gpaint(){
+  const g=gcur;
+  if(g.kind==='choice'){
+    gB.innerHTML=`<h3>Pick one!</h3><p class="from">Choose the surprise you want most.</p><div class="opts">${(g.options||[]).map((o,i)=>`<button class="opt" data-gopt="${i}" aria-pressed="${gsel===i}"><span>${esc(o.emoji||'🎁')}</span>${esc(o.title||'')}</button>`).join('')}</div>${noteHTML(g)}<button class="gbtn" data-gpick="1" ${gsel==null||gbusy?'disabled':''}>${gsel==null?'Tap one to pick it':'I pick this one!'}</button><button class="later" data-glater="1">Decide later</button>`;
+  }else{
+    gB.innerHTML=`<div class="em">${esc(g.emoji||'🎁')}</div><h3>${esc(g.title||'A surprise!')}</h3>${noteHTML(g)}<button class="gbtn" data-gdone="1">Thank you!</button>`;
+  }
+}
+function gclose(){gEl.classList.remove('show');gcur=null;setTimeout(gshowNext,600)}
+gEl.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b||!gcur)return;
+  if(b.dataset.gopen){confetti();if(gcur.kind!=='choice')gpatch({opened_at:new Date().toISOString()});gpaint();return}
+  if(b.dataset.glater){gq=[];gclose();return}
+  if(b.dataset.gopt!=null){gsel=+b.dataset.gopt;gpaint();return}
+  if(b.dataset.gpick&&gsel!=null){gbusy=true;gpaint();const now=new Date().toISOString();await gpatch({chosen:gsel,chosen_at:now,opened_at:now});gbusy=false;
+    const o=gcur.options[gsel]||{};confetti();gB.innerHTML=`<div class="em">${esc(o.emoji||'🎁')}</div><h3>Great choice!</h3><p class="from">${esc(o.title||'')}<br>${esc(gcur.from_name||'Joel')} will take care of it.</p><button class="gbtn" data-gdone="1">Yay!</button>`;return}
+  if(b.dataset.gdone)gclose();
+});
+async function loadGifts(){
+  if(!session)return;
+  try{
+    const r=await fetch(`${SB}/rest/v1/surprises?select=id,kind,emoji,title,note,from_name,options,chosen,opened_at&or=(opened_at.is.null,and(kind.eq.choice,chosen.is.null))&order=created_at.asc`,{headers:await AH()});
+    if(!r.ok)return;const rows=await r.json();
+    gq=rows.filter(x=>!gcur||x.id!==gcur.id);gshowNext();
+  }catch(e){}
+}
+setInterval(()=>{if(!document.hidden)loadGifts()},5*60*1000);
 /* start: show the app only when signed in */
 if(sb){
   sb.auth.onAuthStateChange((ev,s)=>{
