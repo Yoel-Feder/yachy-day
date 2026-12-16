@@ -112,6 +112,14 @@ h2{font-size:24px;font-weight:600;margin:0;line-height:1.1}
 .days .today span{color:var(--coral);font-weight:800}
 
 canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+.surp .ssec{margin-top:14px}.surp h3{font-family:Fredoka;font-weight:600;font-size:16px;margin:0 0 8px;color:var(--soft)}
+.surp .sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.surp .srow{display:grid;gap:8px}
+.sp{display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:10px 14px;min-height:64px}
+.sp .se{font-size:32px;line-height:1}.sp .st{display:grid}.sp small{color:var(--soft);font-size:13px}
+.sp.new{border-color:var(--pink);animation:spg 2s ease-in-out infinite}
+@keyframes spg{0%,100%{box-shadow:0 0 0 0 rgba(255,143,177,.5)}50%{box-shadow:0 0 0 6px rgba(255,143,177,0)}}.sp.new small{color:#e0457a;font-weight:800}
+.sp.got{opacity:.75}
 .gift{position:fixed;inset:0;display:none;place-items:center;background:rgba(60,20,40,.42);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:30;padding:20px;overflow:hidden}
 .gift.show{display:grid}
 .gift .gb{position:relative;background:var(--card);border-radius:36px;padding:30px 26px 24px;text-align:center;width:min(460px,100%);max-height:calc(100dvh - 40px);overflow:auto;box-shadow:0 30px 60px -20px rgba(0,0,0,.45);animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
@@ -320,7 +328,7 @@ function render(){
   const week=[];for(let i=6;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);week.push(x)}
   const mouth=pct>=1?'M50 122 Q60 138 70 122Z':pct>=.5?'M52 122 Q60 130 68 122':'M54 125 Q60 128 66 125';
 
-  document.getElementById('app').innerHTML=(window.yachyCalCard?window.yachyCalCard():'')+
+  document.getElementById('app').innerHTML=(window.yachyCalCard?window.yachyCalCard():'')+(window.yachySurpriseCard?window.yachySurpriseCard():'')+
     taskCard('wake',d)+taskCard('negelWash',d)+taskCard('up',d)+taskCard('creamAm',d)+
     `<div class="card med ${davenN===3?'on':''}" style="--tint:${TINT.daven}"><div class="top"><span class="art">${ART.daven}</span><span class="grow"><h2>Daven</h2><span class="s">${davenN===3?'All done!':davenN+' of 3'}</span></span></div>
       <div class="chips">${DAVEN.map(([k,l])=>`<button class="chip ${d.daven[k]?'on':''}" data-daven="${k}" aria-pressed="${!!d.daven[k]}"><span class="tick">${CHECK}</span>${l}</button>`).join('')}</div></div>`+
@@ -955,7 +963,11 @@ window.yachyCalCard=()=>{
 let PREVIEW=null;try{const m=location.hash.match(/^#preview=(.+)$/);if(m)PREVIEW=JSON.parse(decodeURIComponent(m[1]))}catch(e){}
 const ENV='<svg class="box" viewBox="0 0 100 100" aria-hidden="true"><rect x="10" y="26" width="80" height="56" rx="8" fill="#ffe1ea" stroke="#ff8fb1" stroke-width="3"/><path d="M12 30l38 28 38-28" fill="none" stroke="#ff8fb1" stroke-width="3" stroke-linejoin="round"/><path d="M50 66c-7-5-12-9-12-14a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 5-5 9-12 14z" fill="#ff6f8f"/></svg>';
 const BOX='<svg class="box" viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="40" width="72" height="52" rx="8" fill="#ff8fb1"/><rect x="8" y="28" width="84" height="18" rx="6" fill="#ff6f8f"/><rect x="44" y="28" width="12" height="64" fill="#ffd75e"/><path d="M50 28c-8-14-26-16-26-6 0 8 16 8 26 6zM50 28c8-14 26-16 26-6 0 8-16 8-26 6z" fill="#ffd75e" stroke="#f0b400" stroke-width="2"/><circle cx="50" cy="27" r="5" fill="#f0b400"/><circle cx="26" cy="62" r="3" fill="#fff" opacity=".7"/><circle cx="72" cy="76" r="3" fill="#fff" opacity=".7"/></svg>';
-let gq=[],gcur=null,gsel=null,gbusy=false;
+let gq=[],gall=[],gcur=null,gsel=null,gbusy=false;
+const SNOOZE='yachy-gift-later',pending=x=>!x.opened_at||(x.kind==='choice'&&x.chosen==null);
+const snoozed=id=>{try{const m=JSON.parse(localStorage.getItem(SNOOZE)||'{}');return (m[id]||0)>Date.now()}catch(e){return false}};
+function snooze(id){try{const m=JSON.parse(localStorage.getItem(SNOOZE)||'{}');for(const k in m)if(m[k]<Date.now())delete m[k];m[id]=Date.now()+2*3600e3;localStorage.setItem(SNOOZE,JSON.stringify(m))}catch(e){}}
+const gUpd=(id,o)=>{const x=gall.find(g=>g.id===id);if(x)Object.assign(x,o);API.render()};
 const gEl=document.getElementById('gift'),gB=document.getElementById('giftB');
 function confetti(){const c=['#ff6f61','#ffd75e','#4aa8ff','#ff8fb1','#b79cff','#3cc98b'];for(let i=0;i<60;i++){const e=document.createElement('i');e.className='cf';e.style.left=Math.random()*100+'%';e.style.background=c[i%c.length];e.style.animationDelay=Math.random()*.8+'s';e.style.animationDuration=2+Math.random()*1.5+'s';gEl.appendChild(e);setTimeout(()=>e.remove(),4500)}}
 const noteHTML=g=>g.note?`<div class="note"><b>A note from ${esc(g.from_name||'Joel')}</b><p>${esc(g.note)}</p></div>`:'';
@@ -979,22 +991,45 @@ function gpaint(){
 function gclose(){gEl.classList.remove('show');gcur=null;setTimeout(gshowNext,600)}
 gEl.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||!gcur)return;
-  if(b.dataset.gopen){if(gcur.kind!=='note')confetti();if(gcur.kind!=='choice')gpatch({opened_at:new Date().toISOString()});gpaint();return}
-  if(b.dataset.glater){gq=[];gclose();return}
+  if(b.dataset.gopen){if(gcur.kind!=='note')confetti();if(gcur.kind!=='choice'&&!gcur.opened_at){const now=new Date().toISOString();gpatch({opened_at:now});gcur.opened_at=now;gUpd(gcur.id,{opened_at:now})}gpaint();return}
+  if(b.dataset.glater){snooze(gcur.id);gq=[];gclose();if(!PREVIEW)toast('Saved in My surprises. Open it any time!');return}
   if(b.dataset.gopt!=null){gsel=+b.dataset.gopt;gpaint();return}
-  if(b.dataset.gpick&&gsel!=null){gbusy=true;gpaint();const now=new Date().toISOString();await gpatch({chosen:gsel,chosen_at:now,opened_at:now});gbusy=false;
+  if(b.dataset.gpick&&gsel!=null){gbusy=true;gpaint();const now=new Date().toISOString();await gpatch({chosen:gsel,chosen_at:now,opened_at:now});gbusy=false;Object.assign(gcur,{chosen:gsel,chosen_at:now,opened_at:now});gUpd(gcur.id,{chosen:gsel,chosen_at:now,opened_at:now});
     const o=gcur.options[gsel]||{};confetti();gB.innerHTML=`<div class="em">${esc(o.emoji||'🎁')}</div><h3>Great choice!</h3><p class="from">${esc(o.title||'')}<br>${esc(gcur.from_name||'Joel')} will take care of it.</p><button class="gbtn" data-gdone="1">Yay!</button>`;return}
   if(b.dataset.gdone)gclose();
 });
 async function loadGifts(){
   if(!session)return;
   try{
-    const r=await fetch(`${SB}/rest/v1/surprises?select=*&or=(opened_at.is.null,and(kind.eq.choice,chosen.is.null))&order=created_at.asc`,{headers:await AH()});
-    if(!r.ok)return;const rows=await r.json();
-    gq=rows.filter(x=>!gcur||x.id!==gcur.id);gshowNext();
+    const r=await fetch(`${SB}/rest/v1/surprises?select=*&order=created_at.desc&limit=60`,{headers:await AH()});
+    if(!r.ok)return;gall=await r.json();API.render();
+    gq=gall.filter(x=>pending(x)&&!snoozed(x.id)&&(!gcur||x.id!==gcur.id)).reverse();gshowNext();
   }catch(e){}
 }
 setInterval(()=>{if(!document.hidden&&!PREVIEW)loadGifts()},5*60*1000);
+/* "My surprises" card: stays on her screen */
+const what=g=>g.kind==='choice'?(g.chosen!=null?g.options[g.chosen]||{}:{emoji:'🎁',title:'Pick 1 of 3'}):g.kind==='note'?{emoji:'💌',title:g.image?(g.note?'A picture and a note':'A picture'):'A note'}:{emoji:g.emoji,title:g.title};
+const GIFT_ART='<svg viewBox="0 0 64 64"><rect x="10" y="26" width="44" height="32" rx="6" fill="#ff8fb1"/><rect x="6" y="18" width="52" height="12" rx="5" fill="#ff6f8f"/><rect x="28" y="18" width="8" height="40" fill="#ffd75e"/><path d="M32 18c-5-9-17-10-17-4 0 5 10 5 17 4zM32 18c5-9 17-10 17-4 0 5-10 5-17 4z" fill="#ffd75e" stroke="#f0b400" stroke-width="1.5"/></svg>';
+window.yachySurpriseCard=()=>{
+  const open=gall.filter(pending),onway=gall.filter(g=>!pending(g)&&g.kind!=='note'&&!g.given_at),got=gall.filter(g=>g.kind!=='note'&&g.given_at).slice(0,4),notes=gall.filter(g=>g.kind==='note'&&g.opened_at).slice(0,4);
+  if(!open.length&&!onway.length&&!got.length&&!notes.length)return '';
+  const row=(g,tag,cls)=>{const w=what(g);return `<button class="sp ${cls}" data-gift="${esc(String(g.id))}"><span class="se">${esc(w.emoji||'🎁')}</span><span class="st"><b>${esc(w.title||'A surprise')}</b><small>${tag}</small></span></button>`};
+  const sec=(t,a)=>a.length?`<div class="ssec"><h3>${t}</h3><div class="srow">${a.join('')}</div></div>`:'';
+  return `<div class="card full surp" style="--tint:light-dark(#ffe1ea,#4a2234)"><div class="top"><span class="art">${GIFT_ART}</span><span class="grow"><h2>My surprises</h2><span class="s">${open.length?`${open.length} waiting for you to open!`:'Gifts and notes from '+esc((gall[0]&&gall[0].from_name)||'Joel')}</span></span></div>
+    <div class="sgrid">${sec('Waiting for you',open.map(g=>row(g,g.kind==='choice'&&g.opened_at?'Tap to pick':'Tap to open','new')))}
+    ${sec('On the way',onway.map(g=>row(g,'Coming soon!','way')))}
+    ${sec('Notes and pictures',notes.map(g=>row(g,new Date(g.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}),'note')))}
+    ${sec('Received',got.map(g=>row(g,'✓ Got it '+new Date(g.given_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}),'got')))}</div></div>`;
+};
+document.getElementById('app').addEventListener('click',e=>{
+  const b=e.target.closest('[data-gift]');if(!b)return;
+  const g=gall.find(x=>String(x.id)===b.dataset.gift);if(!g||gcur)return;
+  gcur=g;gsel=null;
+  if(pending(g)){gB.innerHTML=(g.kind==='note'?`${ENV}<h3>Something for you!</h3>`:`${BOX}<h3>A surprise for you!</h3>`)+`<p class="from">From ${esc(g.from_name||'Joel')}</p><button class="gbtn" data-gopen="1">Open it</button><button class="later" data-glater="1">Later</button>`}
+  else if(g.kind==='choice'){const o=g.options[g.chosen]||{};gB.innerHTML=`<div class="em">${esc(o.emoji||'🎁')}</div><h3>${esc(o.title||'')}</h3><p class="from">${g.given_at?'You got this! 🎉':esc(g.from_name||'Joel')+' will take care of it.'}</p>${noteHTML(g)}<button class="gbtn" data-gdone="1">Close</button>`}
+  else gpaint();
+  gEl.classList.add('show');
+});
 if(PREVIEW){
   /* preview from the admin dashboard: show the pop-up on a sample day, save nothing */
   lockApp(false);$('acct').textContent='Preview of what Yachy sees. Nothing is saved.';

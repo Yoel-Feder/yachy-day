@@ -415,7 +415,10 @@ $('main').addEventListener('click',async e=>{
   if(t.dataset.mode){if(mode!==t.dataset.mode)picked=[];mode=t.dataset.mode;sendSure=false;flash='';render();return}
   if(t.dataset.shuffle){shuffle();render();return}
   if(t.dataset.del){readCatalog();const i=+t.dataset.del;settings.catalog.splice(i,1);picked=picked.filter(x=>x!==i).map(x=>x>i?x-1:x);emo=null;render();saveCat();return}
-  if(t.dataset.given){const g=settings.given=settings.given||{};if(g[t.dataset.given])delete g[t.dataset.given];else g[t.dataset.given]=new Date().toISOString();render();try{await saveSettings()}catch(err){}return}
+  if(t.dataset.given){const id=t.dataset.given,g=settings.given=settings.given||{};if(g[id])delete g[id];else g[id]=new Date().toISOString();render();
+    try{await saveSettings()}catch(err){}
+    try{await api('surprises?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({given_at:g[id]||null})})}catch(err){}
+    return}
   if(t.id==='pvBtn'){openPreview();return}
   if(t.dataset.rmpic){noteImg='';render();return}
   if(t.dataset.cancel){t.disabled=true;try{await api('surprises?id=eq.'+t.dataset.cancel,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({cancelled:true})});await load()}catch(err){}render();return}
