@@ -395,6 +395,9 @@ function settingsCard(){
     <label class="f"><span>Sign notes as</span><input type="text" id="setFrom" value="${esc(settings.fromName)}" maxlength="30"></label></div>
     <div class="row"><button class="btn" id="setSave">Save settings</button></div>
     <div class="msg" id="setMsg" role="status"></div></div>
+  <div class="card c4"><h2>🔒 Lock on this device</h2>
+    <label class="f"><span>Lock the app when it's been closed for</span><select id="setLock">${[[0,'Every time (always ask)'],[60000,'1 minute'],[300000,'5 minutes'],[900000,'15 minutes'],[3600000,'1 hour'],[14400000,'4 hours']].map(([v,l])=>`<option value="${v}" ${lockAfter()===v?'selected':''}>${l}</option>`).join('')}</select></label>
+    <p class="s" style="margin:0">Opening it again within this time skips the lock. Saved on this device only.</p></div>
   <div class="card c4"><h2>🔔 Alerts on this device</h2>
     <p class="s" style="margin:0 0 12px">Get a notification on this phone or computer when Yachy opens a surprise or picks one. Turn it on once on each device you use (your Android phone and your PC).</p>
     ${pushState==='on'?'<p><b>✓ Alerts are on for this device.</b></p><button class="btn alt" id="pushTest">Send me a test alert</button>'
@@ -497,6 +500,7 @@ $('main').addEventListener('click',async e=>{
 });
 $('main').addEventListener('change',async e=>{
   const t=e.target;
+  if(t.id==='setLock'){localStorage.setItem(LA,t.value);return}
   if(t.id==='sPic'&&t.files[0]){try{noteImg=await shrink(t.files[0])}catch(err){$('sMsg').textContent='That picture could not be read. Try another one.';return}render();return}
   if(t.dataset.pick!=null){const i=+t.dataset.pick;if(mode==='gift'){picked=[i];sendSure=false;render();return}if(t.checked){if(picked.length>=3){t.checked=false;return}picked.push(i)}else picked=picked.filter(x=>x!==i);sendSure=false;render();return}
   if(t.dataset.c!=null){readCatalog();if(t.dataset.k==='price')render();saveCat()}
@@ -553,7 +557,11 @@ async function lockNow(){
     $('vlock').querySelector('h1').textContent='Quick unlock';$('vlSub').textContent='The app locks each time you open it. Set up fingerprint or face so unlocking is one touch.';$('vlLater').hidden=false;$('vlPw').hidden=true;return}
   if(has&&plat)setTimeout(()=>{if(document.documentElement.classList.contains('vlock')&&!document.hidden)bioUnlock(true)},300);
 }
-const unlockNow=()=>{document.documentElement.classList.remove('vlock');$('vlPass').value=''};
+const LA='yachy-admin-lockafter',LS='yachy-admin-lastseen';
+const lockAfter=()=>{const v=localStorage.getItem(LA);return v==null?60000:+v};   /* ms; 0 = every time */
+const seen=()=>{if(!document.documentElement.classList.contains('vlock'))localStorage.setItem(LS,String(Date.now()))};
+const unlockNow=()=>{document.documentElement.classList.remove('vlock');$('vlPass').value='';seen()};
+setInterval(()=>{if(!document.hidden)seen()},15000);addEventListener('pagehide',seen);
 async function bioUnlock(auto){
   try{
     const a=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,timeout:60000,userVerification:'required',allowCredentials:[{type:'public-key',id:dec(localStorage.getItem(VK)),transports:['internal','hybrid']}]}});
@@ -576,10 +584,10 @@ $('vlForm').addEventListener('submit',async e=>{
   try{const {error}=await sb.auth.signInWithPassword({email:session.user.email,password:pw});if(error)throw error;$('vlMsg').textContent='';unlockNow()}
   catch(err){$('vlMsg').textContent=String(err&&err.message||'').toLowerCase().includes('invalid')?'Wrong password. Try again.':'Can\'t check the password right now. Check the internet.'}
 });
-document.addEventListener('visibilitychange',()=>{if(!opened)return;if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>60000)lockNow()});
+document.addEventListener('visibilitychange',()=>{if(!opened)return;if(document.hidden){hiddenAt=Date.now();seen()}else if(hiddenAt&&Date.now()-hiddenAt>Math.max(lockAfter(),5000))lockNow()});
 async function open_(){
   if(opened)return;opened=true;
-  lockNow();
+  if(fresh||!localStorage.getItem(LS)||Date.now()-(+localStorage.getItem(LS))>=lockAfter())lockNow();
   document.documentElement.classList.remove('locked');
   $('who').innerHTML='<span id="whoE"></span><button id="out">Sign out</button>';$('whoE').textContent=session.user.email;
   $('out').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}localStorage.removeItem(VK);location.reload()};

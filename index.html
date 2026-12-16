@@ -120,6 +120,10 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .sp.new{border-color:var(--pink);animation:spg 2s ease-in-out infinite}
 @keyframes spg{0%,100%{box-shadow:0 0 0 0 rgba(255,143,177,.5)}50%{box-shadow:0 0 0 6px rgba(255,143,177,0)}}.sp.new small{color:#e0457a;font-weight:800}
 .sp.got{opacity:.75}
+#gfab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:25;width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#ff8fb1,#ff6f8f);box-shadow:0 12px 24px -8px rgba(255,90,130,.7);display:grid;place-items:center;animation:wob 2.4s ease-in-out infinite}
+#gfab[hidden]{display:none}
+#gfab span{font-size:38px;line-height:1}
+#gfab b{position:absolute;top:-4px;right:-4px;background:#fff;color:#e0457a;border-radius:12px;min-width:24px;height:24px;font-size:14px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .gift{position:fixed;inset:0;display:none;place-items:center;background:rgba(60,20,40,.42);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:30;padding:20px;overflow:hidden}
 .gift.show{display:grid}
 .gift .gb{position:relative;background:var(--card);border-radius:36px;padding:30px 26px 24px;text-align:center;width:min(460px,100%);max-height:calc(100dvh - 40px);overflow:auto;box-shadow:0 30px 60px -20px rgba(0,0,0,.45);animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
@@ -128,7 +132,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .gift .box{width:150px;height:150px;margin:0 auto;animation:wob 1.6s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes wob{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-7deg)}80%{transform:rotate(6deg)}90%{transform:rotate(-3deg)}}
 .gift .em{font-size:96px;line-height:1.1;animation:pop .6s cubic-bezier(.34,1.56,.64,1)}
-.gift .note{background:light-dark(#fff6d8,#3a3014);border-radius:22px;padding:16px 18px;margin:16px 0 4px;text-align:left;font-size:18px;position:relative}
+.gift .note{background:light-dark(#fff6d8,#3a3014);border-radius:22px;padding:16px 18px;margin:16px 0 4px;text-align:center;font-size:18px;position:relative}
 .gift .note b{display:block;font-family:Fredoka;font-weight:600;color:light-dark(#a06c00,#ffd75e);font-size:15px;margin-bottom:4px}
 .gift .note p{margin:0;white-space:pre-wrap}
 .gift .gbtn{margin-top:18px;background:var(--coral);color:#fff;border-radius:22px;min-height:58px;padding:0 36px;font-size:20px;font-weight:800;box-shadow:0 10px 20px -8px var(--coral)}
@@ -966,14 +970,14 @@ const BOX='<svg class="box" viewBox="0 0 100 100" aria-hidden="true"><rect x="14
 let gq=[],gall=[],gcur=null,gsel=null,gbusy=false;
 const SNOOZE='yachy-gift-later',pending=x=>!x.opened_at||(x.kind==='choice'&&x.chosen==null);
 const snoozed=id=>{try{const m=JSON.parse(localStorage.getItem(SNOOZE)||'{}');return (m[id]||0)>Date.now()}catch(e){return false}};
-function snooze(id){try{const m=JSON.parse(localStorage.getItem(SNOOZE)||'{}');for(const k in m)if(m[k]<Date.now())delete m[k];m[id]=Date.now()+2*3600e3;localStorage.setItem(SNOOZE,JSON.stringify(m))}catch(e){}}
+function snooze(id){try{const m=JSON.parse(localStorage.getItem(SNOOZE)||'{}');for(const k in m)if(m[k]<Date.now())delete m[k];m[id]=Date.now()+3650*864e5;localStorage.setItem(SNOOZE,JSON.stringify(m))}catch(e){}}
 const gUpd=(id,o)=>{const x=gall.find(g=>g.id===id);if(x)Object.assign(x,o);API.render()};
 const gEl=document.getElementById('gift'),gB=document.getElementById('giftB');
 function confetti(){const c=['#ff6f61','#ffd75e','#4aa8ff','#ff8fb1','#b79cff','#3cc98b'];for(let i=0;i<60;i++){const e=document.createElement('i');e.className='cf';e.style.left=Math.random()*100+'%';e.style.background=c[i%c.length];e.style.animationDelay=Math.random()*.8+'s';e.style.animationDuration=2+Math.random()*1.5+'s';gEl.appendChild(e);setTimeout(()=>e.remove(),4500)}}
 const noteHTML=g=>g.note?`<div class="note"><b>A note from ${esc(g.from_name||'Joel')}</b><p>${esc(g.note)}</p></div>`:'';
 function gshowNext(){
   if(gcur||!gq.length||document.documentElement.classList.contains('locked'))return;
-  gcur=gq.shift();gsel=null;
+  gcur=gq.shift();gsel=null;updFab();
   gB.innerHTML=(gcur.kind==='note'?`${ENV}<h3>Something for you!</h3>`:`${BOX}<h3>A surprise for you!</h3>`)+`<p class="from">From ${esc(gcur.from_name||'Joel')}</p><button class="gbtn" data-gopen="1">Open it</button><button class="later" data-glater="1">Later</button>`;
   gEl.classList.add('show');
 }
@@ -990,11 +994,11 @@ function gpaint(){
     gB.innerHTML=`<div class="em">${esc(g.emoji||'🎁')}</div><h3>${esc(g.title||'A surprise!')}</h3>${noteHTML(g)}<button class="gbtn" data-gdone="1">Thank you!</button>`;
   }
 }
-function gclose(){gEl.classList.remove('show');gcur=null;setTimeout(gshowNext,600)}
+function gclose(){gEl.classList.remove('show');gcur=null;updFab();setTimeout(gshowNext,600)}
 gEl.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||!gcur)return;
   if(b.dataset.gopen){if(gcur.kind!=='note')confetti();if(gcur.kind!=='choice'&&!gcur.opened_at){const now=new Date().toISOString();gpatch({opened_at:now});gcur.opened_at=now;gUpd(gcur.id,{opened_at:now})}gpaint();return}
-  if(b.dataset.glater){snooze(gcur.id);gq=[];gclose();if(!PREVIEW)toast('Saved in My surprises. Open it any time!');return}
+  if(b.dataset.glater){snooze(gcur.id);gq=[];gclose();if(!PREVIEW)toast('Saved! Tap the gift in the corner whenever you want.');return}
   if(b.dataset.gopt!=null){gsel=+b.dataset.gopt;gpaint();return}
   if(b.dataset.gpick&&gsel!=null){gbusy=true;gpaint();const now=new Date().toISOString();await gpatch({chosen:gsel,chosen_at:now,opened_at:now});gbusy=false;Object.assign(gcur,{chosen:gsel,chosen_at:now,opened_at:now});gUpd(gcur.id,{chosen:gsel,chosen_at:now,opened_at:now});
     const o=gcur.options[gsel]||{};confetti();gB.innerHTML=`<div class="em">${esc(o.emoji||'🎁')}</div><h3>Great choice!</h3><p class="from">${esc(o.title||'')}<br>${esc(gcur.from_name||'Joel')} will take care of it.</p><button class="gbtn" data-gdone="1">Yay!</button>`;return}
@@ -1012,7 +1016,11 @@ setInterval(()=>{if(!document.hidden&&!PREVIEW)loadGifts()},5*60*1000);
 /* "My surprises" card: stays on her screen */
 const what=g=>g.kind==='choice'?(g.chosen!=null?g.options[g.chosen]||{}:{emoji:'🎁',title:'Pick 1 of 3'}):g.kind==='note'?{emoji:'💌',title:g.image?(g.note?'A picture and a note':'A picture'):'A note'}:{emoji:g.emoji,title:g.title};
 const GIFT_ART='<svg viewBox="0 0 64 64"><rect x="10" y="26" width="44" height="32" rx="6" fill="#ff8fb1"/><rect x="6" y="18" width="52" height="12" rx="5" fill="#ff6f8f"/><rect x="28" y="18" width="8" height="40" fill="#ffd75e"/><path d="M32 18c-5-9-17-10-17-4 0 5 10 5 17 4zM32 18c5-9 17-10 17-4 0 5-10 5-17 4z" fill="#ffd75e" stroke="#f0b400" stroke-width="1.5"/></svg>';
+const fab=document.createElement('button');fab.id='gfab';fab.hidden=true;fab.setAttribute('aria-label','Open your surprise');document.body.appendChild(fab);
+fab.addEventListener('click',()=>{const g=gall.filter(pending).sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)))[0];if(g)openGift(g)});
+function updFab(){const n=gall.filter(g=>pending(g)&&(!gcur||g.id!==gcur.id)).length;fab.hidden=!n||document.documentElement.classList.contains('locked');fab.innerHTML=`<span>🎁</span>${n>1?`<b>${n}</b>`:''}`}
 window.yachySurpriseCard=()=>{
+  updFab();
   const open=gall.filter(pending),onway=gall.filter(g=>!pending(g)&&g.kind!=='note'&&!g.given_at),got=gall.filter(g=>g.kind!=='note'&&g.given_at).slice(0,4),notes=gall.filter(g=>g.kind==='note'&&g.opened_at).slice(0,4);
   if(!open.length&&!onway.length&&!got.length&&!notes.length)return '';
   const row=(g,tag,cls)=>{const w=what(g);return `<button class="sp ${cls}" data-gift="${esc(String(g.id))}"><span class="se">${esc(w.emoji||'🎁')}</span><span class="st"><b>${esc(w.title||'A surprise')}</b><small>${tag}</small></span></button>`};
@@ -1025,13 +1033,15 @@ window.yachySurpriseCard=()=>{
 };
 document.getElementById('app').addEventListener('click',e=>{
   const b=e.target.closest('[data-gift]');if(!b)return;
-  const g=gall.find(x=>String(x.id)===b.dataset.gift);if(!g||gcur)return;
-  gcur=g;gsel=null;
+  const g=gall.find(x=>String(x.id)===b.dataset.gift);if(g)openGift(g);
+});
+function openGift(g){
+  if(gcur)return;gcur=g;gsel=null;updFab();
   if(pending(g)){gB.innerHTML=(g.kind==='note'?`${ENV}<h3>Something for you!</h3>`:`${BOX}<h3>A surprise for you!</h3>`)+`<p class="from">From ${esc(g.from_name||'Joel')}</p><button class="gbtn" data-gopen="1">Open it</button><button class="later" data-glater="1">Later</button>`}
   else if(g.kind==='choice'){const o=g.options[g.chosen]||{};gB.innerHTML=`<div class="em">${esc(o.emoji||'🎁')}</div><h3>${esc(o.title||'')}</h3><p class="from">${g.given_at?'You got this! 🎉':esc(g.from_name||'Joel')+' will take care of it.'}</p>${noteHTML(g)}<button class="gbtn" data-gdone="1">Close</button>`}
   else gpaint();
   gEl.classList.add('show');
-});
+}
 if(PREVIEW){
   /* preview from the admin dashboard: show the pop-up on a sample day, save nothing */
   lockApp(false);$('acct').textContent='Preview of what Yachy sees. Nothing is saved.';
