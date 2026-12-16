@@ -105,6 +105,50 @@ textarea{min-height:84px;resize:vertical}
 #gate .btn{width:100%;margin-top:6px}
 #gate .lnk{color:var(--sky);margin-top:12px;display:block;width:100%;text-align:center;font-size:15px}
 [hidden]{display:none!important}
+/* compact */
+body{font-size:14px}
+header{padding:calc(8px + env(safe-area-inset-top)) 16px 0}
+header .in{max-width:1240px;gap:6px 16px}
+header h1{font-size:20px;flex:none}header h1 small{font-size:12px}
+.tabs{display:flex;gap:2px;flex:1;align-self:flex-end;overflow-x:auto}
+.tabs button{color:#fff;padding:9px 14px;border-radius:12px 12px 0 0;font-size:14px;white-space:nowrap;opacity:.9}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+.who{font-size:12px;padding-bottom:8px}
+main{max-width:1240px;padding:12px 14px 24px;gap:12px}
+.card{padding:12px 14px;border-radius:18px}
+.card h2{font-size:16px;margin-bottom:6px}
+.s{font-size:12.5px}
+.stats{grid-template-columns:repeat(6,1fr);gap:8px}
+@media (max-width:820px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{padding:8px 10px;border-radius:12px}.stat .big{font-size:22px}
+.items{grid-template-columns:repeat(3,1fr);gap:0 12px}
+@media (max-width:820px){.items{grid-template-columns:1fr 1fr}}
+.items li{padding:4px 0;gap:8px;font-size:13.5px}
+.dot{width:20px;height:20px;font-size:12px}
+.items li .tm{font-size:12px}
+.cal{gap:4px;max-width:300px}
+.cal button{border-radius:8px;font-size:12px}
+.legend{gap:8px;font-size:11.5px;margin-top:6px}
+.banner{padding:10px 14px;border-radius:16px}.banner .big{font-size:17px}
+.btn{min-height:38px;padding:0 16px;border-radius:12px}
+.seg{margin-bottom:8px}.seg button{padding:6px 11px;font-size:13.5px}
+.pick{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;margin-bottom:8px;max-height:300px}
+.pick label{padding:6px 8px;border-radius:10px}.pick .e{font-size:18px}
+.f{gap:2px;margin-bottom:6px}.f span{font-size:12px}
+input[type=text],input[type=number],input[type=email],input[type=password],textarea,select{padding:7px 10px;border-radius:10px}
+select{width:100%;border:2px solid var(--line);background:var(--bg)}
+textarea{min-height:56px}
+.side{display:grid;gap:12px;align-content:start}
+@media (max-width:820px){.side{grid-column:span 12}}
+.hist{max-height:330px;overflow:auto}.hist li{padding:7px 0;gap:8px}.hist .e{font-size:22px}
+.grps{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:4px 16px}
+.grp{margin-top:8px}.grp h3{font-size:14px;margin-bottom:4px}
+.cat{gap:4px}.cat .r{grid-template-columns:38px 1fr 84px 26px;gap:5px}
+.eb{width:38px;height:36px;font-size:18px;border-radius:10px}
+.cat .r button[data-del]{font-size:15px}
+.addrow{padding:8px 10px;border-radius:14px;gap:8px}
+.dol input[type=number]{padding-left:20px}
+.emop{grid-template-columns:repeat(auto-fill,minmax(36px,1fr))}.emop button{height:36px;font-size:20px}
 </style>
 </head>
 <body>
@@ -122,7 +166,7 @@ textarea{min-height:84px;resize:vertical}
   </form>
 </section>
 
-<header><div class="in"><h1>Yachy's day <small>Admin dashboard</small></h1><span class="who" id="who"></span></div></header>
+<header><div class="in"><h1>Yachy's day <small>Admin dashboard</small></h1><nav class="tabs" id="tabs" role="tablist"><button data-tab="ov" aria-selected="true">Overview</button><button data-tab="send" aria-selected="false">Send a surprise</button><button data-tab="cat" aria-selected="false">My catalog</button><button data-tab="set" aria-selected="false">Settings</button></nav><span class="who" id="who"></span></div></header>
 <main id="main">
   <div class="card" id="loading"><span class="s">Loading her day…</span></div>
 </main>
@@ -159,17 +203,20 @@ const ITEMS=[['wake','Woke up'],['negelWash','Washed negel water'],['up','Out of
 
 /* ---------- state ---------- */
 const DEFAULTS={budget:100,streakGoal:7,fromName:'Joel',catalog:[]};
-let filt='all',emo=null,days={},teh=null,settings=structuredClone(DEFAULTS),surprises=[],sel=nyKey(),mode='choice',picked=[],sendSure=false,flash='';
+let tab='ov',filt='all',emo=null,days={},teh=null,settings=structuredClone(DEFAULTS),surprises=[],sel=nyKey(),mode='choice',picked=[],sendSure=false,flash='';
 const seenKey='yachy-admin-seen';let lastSeen=+localStorage.getItem(seenKey)||0;
 
-function streaks(){
-  const full=k=>score(days[k])>=need(k);
-  let k=nyKey(),cur=0;if(!full(k))k=addDays(k,-1);
-  while(full(k)){cur++;k=addDays(k,-1)}
-  let best=0,run=0,perfect=0;const ks=Object.keys(days).sort();
-  let prev=null;for(const d of ks){if(full(d)){perfect++;run=(prev&&addDays(prev,1)===d&&full(prev))?run+1:1;best=Math.max(best,run)}prev=d}
-  return {cur,best,perfect};
+const half=k=>k<'2026-12-15'?4:6;
+const lvl=k=>{const sc=score(days[k]);return sc>=need(k)?2:sc>=half(k)?1:0};
+function streaks(min){
+  const ok=k=>lvl(k)>=min;
+  let k=nyKey(),cur=0;if(!ok(k))k=addDays(k,-1);
+  while(ok(k)){cur++;k=addDays(k,-1)}
+  let best=0,run=0,total=0,prev=null;
+  for(const d of Object.keys(days).sort()){if(ok(d)){total++;run=(prev&&addDays(prev,1)===d&&ok(prev))?run+1:1;best=Math.max(best,run)}prev=d}
+  return {cur,best,total};
 }
+const sMin=()=>settings.streakKind==='perfect'?2:1;
 function costOf(s){const c=s.costs||[];if(s.cancelled)return 0;if(s.kind==='choice')return s.chosen!=null?+c[s.chosen]||0:Math.max(0,...c.map(Number).filter(n=>!isNaN(n)));return +c[0]||0}
 function spentThisMonth(){const m=nyKey().slice(0,7);return surprises.filter(s=>nyKey(new Date(s.created_at)).slice(0,7)===m).reduce((a,s)=>a+costOf(s),0)}
 
@@ -198,28 +245,28 @@ function dayCard(k){
     if(k<'2026-12-15'&&['negelWash','creamAm','creamPm','shemaNight','negelPrep'].includes(id))return '';
     return `<li class="${on?'on':''}"><span class="dot">${on?'✓':''}</span><span>${esc(label)}</span><span class="tm">${esc(tm)}</span></li>`}).join('');
   const nice=new Date(k+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'});
-  return `<div class="card c8"><h2>${k===nyKey()?'Today':'📅 '+esc(nice)} <span class="s">${score(d)} of ${need(k)} done${k===nyKey()?' · '+esc(nice):''}</span></h2>${days[k]?`<ul class="items">${li}</ul>`:'<p class="s">Nothing was saved for this day.</p>'}</div>`;
+  return `<div class="card c8"><h2>${k===nyKey()?'Today':'📅 '+esc(nice)} <span class="s">${score(d)} of ${need(k)} done${lvl(k)===2?' · 🌟 Perfect day':lvl(k)===1?' · ⭐ Good day':''}${k===nyKey()?' · '+esc(nice):''}</span></h2>${days[k]?`<ul class="items">${li}</ul>`:'<p class="s">Nothing was saved for this day.</p>'}</div>`;
 }
 function calCard(){
   const t=nyKey(),gifts=new Set(surprises.filter(s=>!s.cancelled).map(s=>nyKey(new Date(s.created_at))));
   const start=addDays(t,-34),dow=new Date(start+'T12:00:00Z').getUTCDay();
   let cells='SMTWTFS'.split('').map(x=>`<span class="h">${x}</span>`).join('')+'<span class="blank"></span>'.repeat(dow);
-  for(let i=0;i<35;i++){const k=addDays(start,i),sc=score(days[k]),n=need(k),lv=sc>=n?3:sc>=n/2?2:sc>0?1:0;
+  for(let i=0;i<35;i++){const k=addDays(start,i),sc=score(days[k]),n=need(k),l=lvl(k),lv=l===2?3:l===1?2:sc>0?1:0;
     cells+=`<button data-day="${k}" data-lv="${lv}" class="${k===sel?'sel':''} ${gifts.has(k)?'gift':''}" title="${k}: ${sc} of ${n}">${+k.slice(8)}</button>`}
-  return `<div class="card c4"><h2>Last 5 weeks</h2><div class="cal">${cells}</div><div class="legend"><span><i style="background:linear-gradient(135deg,#ffd75e,#ffb84d)"></i>All done</span><span><i style="background:#ffd75e"></i>Half or more</span><span><i style="background:#ffeeb8"></i>Started</span><span>🎁 Surprise sent</span></div><p class="s" style="margin:8px 0 0">Tap a day to see it.</p></div>`;
+  return `<div class="card c4"><h2>Last 5 weeks <span class="s">tap a day</span></h2><div class="cal">${cells}</div><div class="legend"><span><i style="background:linear-gradient(135deg,#ffd75e,#ffb84d)"></i>Perfect (all 12)</span><span><i style="background:#ffd75e"></i>Good (6+)</span><span><i style="background:#ffeeb8"></i>Started</span><span>🎁 Surprise</span></div></div>`;
 }
 function statsCard(){
-  const {cur,best,perfect}=streaks(),t=nyKey();
-  let week=0;for(let i=0;i<7;i++){const k=addDays(t,-i);if(score(days[k])>=need(k))week++}
-  const st=[[cur,'day streak','🔥'],[best,'best streak','🏆'],[week+'/7','perfect days this week','⭐'],[perfect,'perfect days in all','🌟'],
-    [teh?teh.pos:'–','next Tehillim kapitel','📖'],[teh?teh.books||0:'–','times finished all of Tehillim','👑']];
-  return `<div class="card"><div class="stats">${st.map(([v,l,e])=>`<div class="stat"><span class="big">${e} ${esc(v)}</span><span class="s">${esc(l)}</span></div>`).join('')}</div></div>`;
+  const g=streaks(1),p=streaks(2),t=nyKey();
+  let wg=0,wp=0;for(let i=0;i<7;i++){const l=lvl(addDays(t,-i));if(l>=1)wg++;if(l===2)wp++}
+  const st=[[g.cur,'good-day streak','🔥',`best ${g.best}`],[p.cur,'perfect-day streak','🌟',`best ${p.best}`],[wg+'/7','good days this week','⭐',`${g.total} in all`],[wp+'/7','perfect days this week','🏆',`${p.total} in all`],
+    [teh?teh.pos:'–','next Tehillim kapitel','📖',''],[teh?teh.books||0:'–','times finished Tehillim','👑','']];
+  return `<div class="card"><div class="stats">${st.map(([v,l,e,x])=>`<div class="stat"><span class="big">${e} ${esc(v)}</span><span class="s">${esc(l)}${x?' · '+esc(x):''}</span></div>`).join('')}</div></div>`;
 }
 function bannerCard(){
-  const {cur}=streaks(),goal=+settings.streakGoal||7;
+  const {cur}=streaks(sMin()),goal=+settings.streakGoal||7,kind=sMin()===2?'perfect':'good';
   const since=addDays(nyKey(),-cur);
   const sentSince=surprises.some(s=>!s.cancelled&&nyKey(new Date(s.created_at))>since);
-  if(cur>=goal&&!sentSince)return `<div class="banner"><span class="big">🎉 She's on a ${cur}-day streak! Time for a surprise?</span><button class="btn" data-go="send">Send a surprise</button></div>`;
+  if(cur>=goal&&!sentSince)return `<div class="banner"><span class="big">🎉 She's had ${cur} ${kind} days in a row! Time for a surprise?</span><button class="btn" data-go="send">Send a surprise</button></div>`;
   const picks=surprises.filter(s=>s.kind==='choice'&&s.chosen!=null&&new Date(s.chosen_at).getTime()>lastSeen);
   if(picks.length)return `<div class="banner"><span class="big">🎁 She picked ${esc(picks[0].options[picks[0].chosen]?.title||'a surprise')}! Time to arrange it.</span></div>`;
   return '';
@@ -239,7 +286,7 @@ function sendCard(){
   const chosen=picked.length?`<p class="s" style="margin:0 0 10px">Picked: ${picked.map(i=>cat[i]?showE(cat[i].emoji)+' '+esc(cat[i].title):'').join(' · ')}</p>`:'';
   return `<div class="card c8" id="send"><h2>🎁 Send a surprise</h2>
     <div class="seg" role="group"><button data-mode="choice" aria-pressed="${mode==='choice'}">Let her pick 1 of 3</button><button data-mode="gift" aria-pressed="${mode==='gift'}">One gift</button></div>
-    ${mode==='choice'?(cat.length?`${chips}<p class="s" style="margin:0 0 8px">Choose 3 (${picked.length} of 3). She sees them without prices. <button data-shuffle="1" style="color:var(--sky);text-decoration:underline">Pick 3 for me${filt==='all'?'':' from this range'}</button>${picked.length?` · <button data-clear="1" style="color:var(--sky);text-decoration:underline">Clear</button>`:''}</p>${chosen}<div class="pick">${opts||'<span class="s">Nothing in this price range yet.</span>'}</div>`:`<p class="s">Your catalog is empty. Add your own items in <button data-go="cat" style="color:var(--sky);text-decoration:underline">My catalog</button> below, or send one gift.</p>`)
+    ${mode==='choice'?(cat.length?`${chips}<p class="s" style="margin:0 0 8px">Choose 3 (${picked.length} of 3). She sees them without prices. <button data-shuffle="1" style="color:var(--sky);text-decoration:underline">Pick 3 for me${filt==='all'?'':' from this range'}</button>${picked.length?` · <button data-clear="1" style="color:var(--sky);text-decoration:underline">Clear</button>`:''}</p>${chosen}<div class="pick">${opts||'<span class="s">Nothing in this price range yet.</span>'}</div>`:`<p class="s">Your catalog is empty. Add your own items in <button data-go="cat" style="color:var(--sky);text-decoration:underline">My catalog</button>, or send one gift.</p>`)
     :`<div class="row"><label class="f" style="max-width:90px;flex:none"><span>Emoji (optional)</span><input type="text" id="sEmoji" placeholder="🎁" maxlength="8"></label><label class="f"><span>What it is</span><input type="text" id="sTitle" placeholder="e.g. Dinner at her favorite place" maxlength="80"></label><label class="f" style="max-width:120px;flex:none"><span>Cost ($)</span><input type="number" id="sCost" min="0" step="1" value="0"></label></div>`}
     <label class="f"><span>Your note to her</span><textarea id="sNote" maxlength="400" placeholder="So proud of you! Keep it up 💛"></textarea></label>
     <div class="row"><button class="btn" id="sBtn" ${mode==='choice'&&picked.length!==3?'disabled':''}>${sendSure?'Over budget. Tap again to send anyway':'Send to Yachy'}</button>
@@ -248,9 +295,9 @@ function sendCard(){
 }
 function budgetCard(){
   const spent=spentThisMonth(),b=+settings.budget||0,pct=b?Math.min(100,spent/b*100):0;
-  return `<div class="card c4"><h2>💰 This month</h2><span class="big" style="font-size:30px">${money(spent)}</span> <span class="s">${b?'of '+money(b)+' budget':'no budget cap'}</span>
+  return `<div class="card"><h2>💰 This month</h2><span class="big" style="font-size:30px">${money(spent)}</span> <span class="s">${b?'of '+money(b)+' budget':'no budget cap'}</span>
   ${b?`<div class="bar ${spent>b?'over':''}"><i style="width:${pct}%"></i></div>`:''}
-  <p class="s">Counts each surprise sent this month. For a pick-1-of-3, it counts the most expensive option until she picks.</p>
+  <p class="s" style="margin:6px 0 0">A pick-1-of-3 counts its priciest option until she picks.</p>
 </div>`;
 }
 function histCard(){
@@ -260,12 +307,13 @@ function histCard(){
     const st=s.cancelled?'Cancelled':s.kind==='choice'&&s.chosen!=null?'Picked '+new Date(s.chosen_at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):s.opened_at?'Opened '+new Date(s.opened_at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Waiting for her';
     return `<li><span class="e">${showE(s.kind==='choice'?(s.chosen!=null?s.options[s.chosen]?.emoji:GIFT):s.emoji)}</span><span class="grow">${what}<br><span class="s">Sent ${new Date(s.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}${s.note?' · “'+esc(s.note)+'”':''} · ${money(costOf(s))}</span></span>
       <span style="text-align:right"><span class="st ${isNew?'new':''}">${isNew?'New! ':''}${esc(st)}</span>${!s.cancelled&&!s.opened_at&&s.chosen==null?`<br><button class="x" data-cancel="${s.id}">Cancel</button>`:''}</span></li>`}).join('');
-  return `<div class="card c6"><h2>📜 Surprises sent</h2>${li?`<ul class="hist">${li}</ul>`:'<p class="s">Nothing sent yet.</p>'}</div>`;
+  return `<div class="card"><h2>📜 Surprises sent</h2>${li?`<ul class="hist">${li}</ul>`:'<p class="s">Nothing sent yet.</p>'}</div>`;
 }
 function settingsCard(){
-  return `<div class="card c6"><h2>⚙️ Settings</h2>
+  return `<div class="card c8"><h2>⚙️ Settings</h2>
     <div class="row"><label class="f"><span>Monthly budget ($, 0 = no cap)</span><input type="number" id="setBudget" min="0" value="${esc(settings.budget)}"></label>
     <label class="f"><span>Suggest a surprise after a streak of (days)</span><input type="number" id="setStreak" min="1" value="${esc(settings.streakGoal)}"></label>
+    <label class="f"><span>Streak counts</span><select id="setKind"><option value="good" ${sMin()===1?'selected':''}>Good days (6 or more)</option><option value="perfect" ${sMin()===2?'selected':''}>Perfect days (all 12)</option></select></label>
     <label class="f"><span>Sign notes as</span><input type="text" id="setFrom" value="${esc(settings.fromName)}" maxlength="30"></label></div>
     <div class="row"><button class="btn" id="setSave">Save settings</button></div>
     <div class="msg" id="setMsg" role="status"></div></div>`;
@@ -276,20 +324,21 @@ function catalogCard(){
   const groups=RANGES.map(r=>{const it=cat.map((c,i)=>[c,i]).filter(([c])=>rangeOf(c.price).id===r.id).sort((x,y)=>(+x[0].price||0)-(+y[0].price||0));
     return it.length?`<div class="grp"><h3>${r.name} <span class="s">${r.sub} · ${it.length}</span></h3><div class="cat">${it.map(([c,i])=>row(c,i)).join('')}</div></div>`:''}).join('');
   return `<div class="card" id="catCard"><h2>🛍️ My catalog <span class="s" id="catMsg"></span></h2>
-    <p class="s" style="margin:0 0 12px">Add the surprises you'd like to give. They're grouped by price, and changes save by themselves. The emoji is optional: items without one show a gift box.</p>
+    <p class="s" style="margin:0 0 8px">Grouped by price. Changes save by themselves. Emoji is optional (no emoji shows 🎁).</p>
     <form class="row addrow" id="addForm"><button type="button" class="eb ${newEmo?'':'none'}" data-emo="new" id="newEmoB" aria-label="Choose an emoji">${showE(newEmo)}</button>
       <label class="f"><span>New item</span><input type="text" id="newTitle" placeholder="e.g. Sushi night" maxlength="60" required></label>
       <label class="f" style="max-width:130px;flex:none"><span>Price ($)</span><input type="number" id="newPrice" min="0" step="1" placeholder="0" required></label>
       <button class="btn" type="submit">Add</button></form>
     ${emo==='new'?pickerHTML('new'):''}
-    ${groups||'<p class="s">No items yet. Add your first one above.</p>'}</div>`;
+    ${groups?`<div class="grps">${groups}</div>`:'<p class="s">No items yet. Add your first one above.</p>'}</div>`;
 }
 let newEmo='';
 const pickerHTML=i=>`<div class="emop" role="group" aria-label="Emoji">${EMOJIS.map(e=>`<button data-set="${i}" data-e="${e}">${e}</button>`).join('')}<button data-set="${i}" data-e="" class="noe">No emoji</button></div>`;
 let lastRender=0;
 function render(){
   lastRender=Date.now();
-  $('main').innerHTML=bannerCard()+statsCard()+dayCard(sel)+calCard()+sendCard()+budgetCard()+catalogCard()+histCard()+settingsCard();
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+  $('main').innerHTML=bannerCard()+(tab==='ov'?statsCard()+dayCard(sel)+calCard():tab==='send'?sendCard()+`<div class="c4 side">${budgetCard()}${histCard()}</div>`:tab==='cat'?catalogCard():settingsCard());
 }
 function shuffle(){const a=(settings.catalog||[]).map((c,i)=>[c,i]).filter(([c])=>filt==='all'||rangeOf(c.price).id===filt).map(x=>x[1]),n=a.length;for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}picked=a.slice(0,3)}
 
@@ -301,7 +350,7 @@ function readCatalog(){document.querySelectorAll('[data-c]').forEach(el=>{const 
 $('main').addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.day){sel=t.dataset.day;render();return}
-  if(t.dataset.go){$(t.dataset.go==='cat'?'catCard':'send').scrollIntoView({behavior:'smooth'});return}
+  if(t.dataset.go){tab=t.dataset.go;render();return}
   if(t.dataset.filt){filt=t.dataset.filt;render();return}
   if(t.dataset.clear){picked=[];sendSure=false;render();return}
   if(t.dataset.emo!=null){readCatalog();const k=t.dataset.emo==='new'?'new':+t.dataset.emo;emo=emo===k?null:k;keepNew(()=>render());return}
@@ -313,7 +362,7 @@ $('main').addEventListener('click',async e=>{
   if(t.dataset.cancel){t.disabled=true;try{await api('surprises?id=eq.'+t.dataset.cancel,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({cancelled:true})});await load()}catch(err){}render();return}
   if(t.id==='setSave'){
     readCatalog();
-    settings.budget=Math.max(0,+$('setBudget').value||0);settings.streakGoal=Math.max(1,+$('setStreak').value||7);settings.fromName=$('setFrom').value.trim()||'Joel';
+    settings.budget=Math.max(0,+$('setBudget').value||0);settings.streakGoal=Math.max(1,+$('setStreak').value||7);settings.fromName=$('setFrom').value.trim()||'Joel';settings.streakKind=$('setKind').value;
     try{await saveSettings();render();$('setMsg').textContent='Saved.';$('setMsg').className='msg ok'}catch(err){$('setMsg').textContent='Could not save. Has your assistant run surprises.sql?'}
     return}
   if(t.id==='sBtn'){
@@ -355,6 +404,7 @@ const GM={signin:['Admin sign-in','Yachy\'s day dashboard. Only the admin accoun
 function gshow(m,msg,ok){gm=m;const [t,s,b,a,pw,p2]=GM[m];$('gTitle').textContent=t;$('gSub').textContent=s;$('gBtn').textContent=b;$('gAlt').textContent=a;
   $('gPassL').hidden=!pw;$('gPass2L').hidden=!p2;$('gForgot').hidden=m!=='signin';$('gMsg').textContent=msg||'';$('gMsg').className='msg'+(ok?' ok':'');$('gBtn').disabled=false;
   $('gPass').setAttribute('autocomplete',p2?'new-password':'current-password')}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;readCatalog();tab=b.dataset.tab;emo=null;render();scrollTo(0,0)});
 $('gAlt').onclick=()=>gshow(gm==='signin'?'create':'signin');
 $('gForgot').onclick=()=>gshow('forgot');
 $('gForm').addEventListener('submit',async e=>{
