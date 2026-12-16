@@ -1002,8 +1002,8 @@ async function loadGifts(){
   if(!session)return;
   try{
     const r=await fetch(`${SB}/rest/v1/surprises?select=*&order=created_at.desc&limit=60`,{headers:await AH()});
-    if(!r.ok)return;gall=await r.json();API.render();
-    gq=gall.filter(x=>pending(x)&&!snoozed(x.id)&&(!gcur||x.id!==gcur.id)).reverse();gshowNext();
+    if(!r.ok)return;gall=(await r.json()).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));API.render();
+    gq=gall.filter(x=>pending(x)&&!snoozed(x.id)&&(!gcur||x.id!==gcur.id)).sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));gshowNext();
   }catch(e){}
 }
 setInterval(()=>{if(!document.hidden&&!PREVIEW)loadGifts()},5*60*1000);
