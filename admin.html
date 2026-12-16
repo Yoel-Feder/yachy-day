@@ -555,7 +555,7 @@ async function lockNow(){
   $('vlBio').hidden=!(has&&plat);$('vlSetup').hidden=has||!plat;
   if(fresh){fresh=false;if(has||!plat){unlockNow();return}
     $('vlock').querySelector('h1').textContent='Quick unlock';$('vlSub').textContent='The app locks each time you open it. Set up fingerprint or face so unlocking is one touch.';$('vlLater').hidden=false;$('vlPw').hidden=true;return}
-  if(has&&plat)setTimeout(()=>{if(document.documentElement.classList.contains('vlock')&&!document.hidden)bioUnlock(true)},300);
+  if(has&&plat){const go=()=>{if(document.documentElement.classList.contains('vlock')&&!document.hidden)bioUnlock(true)};if(document.readyState==='complete')setTimeout(go,150);else addEventListener('load',()=>setTimeout(go,150),{once:true})}
 }
 const LA='yachy-admin-lockafter',LS='yachy-admin-lastseen';
 const lockAfter=()=>{const v=localStorage.getItem(LA);return v==null?60000:+v};   /* ms; 0 = every time */
@@ -564,7 +564,7 @@ const unlockNow=()=>{document.documentElement.classList.remove('vlock');$('vlPas
 setInterval(()=>{if(!document.hidden)seen()},15000);addEventListener('pagehide',seen);
 async function bioUnlock(auto){
   try{
-    const a=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,timeout:60000,userVerification:'required',allowCredentials:[{type:'public-key',id:dec(localStorage.getItem(VK)),transports:['internal','hybrid']}]}});
+    const a=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,timeout:60000,userVerification:'required',hints:['client-device'],allowCredentials:[{type:'public-key',id:dec(localStorage.getItem(VK)),transports:['internal']}]}});
     if(a&&a.response&&new DataView(a.response.authenticatorData).getUint8(32)&4)unlockNow();else $('vlMsg').textContent='That didn\'t unlock it. Try again or use your password.';
   }catch(e){if(!auto)$('vlMsg').textContent='Fingerprint or face didn\'t work. Try again or use your password.'}
 }
@@ -575,7 +575,7 @@ $('vlSetup').onclick=async()=>{
     const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"Yachy's day admin",id:location.hostname},
       user:{id:crypto.getRandomValues(new Uint8Array(16)),name:(session&&session.user.email)||'admin',displayName:'Yachy admin'},
       pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],timeout:60000,
-      authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},attestation:'none'}});
+      authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},hints:['client-device'],attestation:'none'}});
     localStorage.setItem(VK,enc(c.rawId));$('vlSetup').hidden=true;$('vlBio').hidden=false;unlockNow();
   }catch(e){$('vlMsg').textContent='Couldn\'t set it up on this device. You can keep using your password.'}
 };
