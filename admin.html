@@ -25,6 +25,15 @@ button{border:0;background:none;cursor:pointer;padding:0}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 h1,h2,h3,.big{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:0}
 html.locked main,html.locked header .who{display:none}
+html.vlock main,html.vlock header .tabs,html.vlock header .who,html.vlock .inst{visibility:hidden}
+#vlock{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:20px;background:linear-gradient(160deg,#ff8f7a,#ff6f8f 55%,#b79cff)}
+html.vlock #vlock{display:grid}
+#vlock .box{background:var(--card);border-radius:28px;padding:30px 26px;width:min(400px,100%);text-align:center;box-shadow:0 30px 60px -20px rgba(0,0,0,.4)}
+#vlock .ico{font-size:52px;line-height:1}
+#vlock h1{font-size:28px;margin:8px 0 4px}
+#vlock .btn{width:100%;min-height:54px;font-size:17px;margin-top:14px}
+#vlock .or{margin:16px 0 6px;color:var(--soft);font-size:13px}
+#vlock form{display:flex;gap:8px}#vlock form input{flex:1}#vlock form .btn{width:auto;margin:0;min-height:46px}
 html:not(.locked) #gate{display:none}
 header{background:linear-gradient(135deg,#ff8f7a,#ff6f8f 55%,#b79cff);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 22px 20px}
 header .in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -193,6 +202,15 @@ textarea{min-height:90px}
 </style>
 </head>
 <body>
+<div id="vlock" role="dialog" aria-modal="true" aria-label="Unlock"><div class="box">
+  <div class="ico">🔒</div><h1>Locked</h1><p class="s" id="vlSub">Unlock to see Yachy's day.</p>
+  <button class="btn" id="vlBio" hidden>👆 Unlock with fingerprint or face</button>
+  <button class="btn alt" id="vlSetup" hidden>👆 Set up fingerprint or face unlock</button>
+  <button class="lnk" id="vlLater" hidden style="color:var(--sky);margin-top:12px;font-size:15px">Not now</button>
+  <div id="vlPw"><p class="or">or use your password</p>
+  <form id="vlForm"><input type="password" id="vlPass" autocomplete="current-password" placeholder="Password" aria-label="Password"><button class="btn" type="submit">Unlock</button></form></div>
+  <div class="msg" id="vlMsg" role="status"></div>
+</div></div>
 <section id="gate">
   <form id="gForm" autocomplete="on">
     <h1 id="gTitle">Admin sign-in</h1>
@@ -514,17 +532,57 @@ $('gForm').addEventListener('submit',async e=>{
   $('gBtn').disabled=true;$('gMsg').textContent='';
   try{
     if(gm==='create'){const {data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:URL_}});if(error)throw error;if(!data.session)gshow('signin','We sent a link to '+email+'. Tap it, then sign in here.',true)}
-    else if(gm==='signin'){const {error}=await sb.auth.signInWithPassword({email,password:pw});if(error)throw error}
+    else if(gm==='signin'){fresh=true;const {error}=await sb.auth.signInWithPassword({email,password:pw});if(error){fresh=false;throw error}}
     else if(gm==='forgot'){const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:URL_});if(error)throw error;gshow('signin','Check your email for a link.',true)}
     else{const {error}=await sb.auth.updateUser({password:pw});if(error)throw error;gm='signin';open_()}
   }catch(err){const m=String(err&&err.message||'').toLowerCase();gshow(gm,m.includes('invalid login')?'That email or password didn\'t work.':m.includes('not confirmed')?'Tap the link we emailed you first.':m.includes('already registered')?'You already have a password. Sign in.':'Something went wrong. Try again.')}
 });
 let opened=false;
+/* ---------- device lock: fingerprint / face (passkey on this device) or password ---------- */
+const VK='yachy-admin-passkey',enc=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),dec=s=>b64(s);
+const bioOK=()=>!!(window.PublicKeyCredential&&navigator.credentials);
+let hiddenAt=0;
+let fresh=false;
+async function lockNow(){
+  document.documentElement.classList.add('vlock');$('vlMsg').textContent='';$('vlPass').value='';
+  $('vlLater').hidden=true;$('vlPw').hidden=false;$('vlSub').textContent='Unlock to see Yachy\'s day.';$('vlock').querySelector('h1').textContent='Locked';
+  const has=!!localStorage.getItem(VK);let plat=false;
+  try{plat=bioOK()&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}catch(e){}
+  $('vlBio').hidden=!(has&&plat);$('vlSetup').hidden=has||!plat;
+  if(fresh){fresh=false;if(has||!plat){unlockNow();return}
+    $('vlock').querySelector('h1').textContent='Quick unlock';$('vlSub').textContent='The app locks each time you open it. Set up fingerprint or face so unlocking is one touch.';$('vlLater').hidden=false;$('vlPw').hidden=true;return}
+  if(has&&plat)setTimeout(()=>{if(document.documentElement.classList.contains('vlock')&&!document.hidden)bioUnlock(true)},300);
+}
+const unlockNow=()=>{document.documentElement.classList.remove('vlock');$('vlPass').value=''};
+async function bioUnlock(auto){
+  try{
+    const a=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,timeout:60000,userVerification:'required',allowCredentials:[{type:'public-key',id:dec(localStorage.getItem(VK)),transports:['internal','hybrid']}]}});
+    if(a&&a.response&&new DataView(a.response.authenticatorData).getUint8(32)&4)unlockNow();else $('vlMsg').textContent='That didn\'t unlock it. Try again or use your password.';
+  }catch(e){if(!auto)$('vlMsg').textContent='Fingerprint or face didn\'t work. Try again or use your password.'}
+}
+$('vlBio').onclick=()=>bioUnlock(false);
+$('vlLater').onclick=unlockNow;
+$('vlSetup').onclick=async()=>{
+  try{
+    const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"Yachy's day admin",id:location.hostname},
+      user:{id:crypto.getRandomValues(new Uint8Array(16)),name:(session&&session.user.email)||'admin',displayName:'Yachy admin'},
+      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],timeout:60000,
+      authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},attestation:'none'}});
+    localStorage.setItem(VK,enc(c.rawId));$('vlSetup').hidden=true;$('vlBio').hidden=false;unlockNow();
+  }catch(e){$('vlMsg').textContent='Couldn\'t set it up on this device. You can keep using your password.'}
+};
+$('vlForm').addEventListener('submit',async e=>{
+  e.preventDefault();const pw=$('vlPass').value;if(!pw||!session)return;$('vlMsg').textContent='Checking…';
+  try{const {error}=await sb.auth.signInWithPassword({email:session.user.email,password:pw});if(error)throw error;$('vlMsg').textContent='';unlockNow()}
+  catch(err){$('vlMsg').textContent=String(err&&err.message||'').toLowerCase().includes('invalid')?'Wrong password. Try again.':'Can\'t check the password right now. Check the internet.'}
+});
+document.addEventListener('visibilitychange',()=>{if(!opened)return;if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>60000)lockNow()});
 async function open_(){
   if(opened)return;opened=true;
+  lockNow();
   document.documentElement.classList.remove('locked');
   $('who').innerHTML='<span id="whoE"></span><button id="out">Sign out</button>';$('whoE').textContent=session.user.email;
-  $('out').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}location.reload()};
+  $('out').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}localStorage.removeItem(VK);location.reload()};
   let ok=null;try{ok=await api('rpc/is_admin',{method:'POST',body:'{}'})}catch(e){ok=e.status===404?'nosql':false}
   if(ok!==true){$('main').innerHTML=`<div class="card"><h2>${ok==='nosql'?'Almost ready':'This account is not the admin'}</h2><p class="s">${ok==='nosql'?'Ask your assistant to run surprises.sql in Supabase, then reload this page.':'Sign in with the email your assistant set as admin in surprises.sql.'}</p></div>`;return}
   checkPush();
