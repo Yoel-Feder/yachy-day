@@ -167,14 +167,6 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 @media(max-width:560px){.bottle{width:84px}.wbody{flex-basis:200px}.wb{font-size:17px;padding:0 10px}.big{font-size:38px}}
 .read{margin-top:14px;min-height:58px;border-radius:20px;background:linear-gradient(180deg,#ffd75e,#f5b800);color:#5a3a00;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 10px 20px -10px #d49a00,0 -3px 0 rgba(0,0,0,.07) inset}
 .read:active{transform:scale(.97)}
-.evs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}
-.ev{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:16px;padding:10px 12px;min-height:52px}
-.ev .tm{flex:none;min-width:84px;font-family:Fredoka;font-weight:600;font-size:15px;color:var(--c,var(--coral));border-inline-start:4px solid var(--c,var(--coral));padding-inline-start:8px}
-.ev.jd .tm{--c:#e0a000}
-.ev>span:last-child{flex:1;text-align:start;line-height:1.3}.ev.td .tm{--c:#8c6bf0}
-.ev small{color:var(--soft);font-size:13px}
-.ev .he{font-family:'Frank Ruhl Libre',serif;color:var(--soft)}
-.gconn{flex:none;align-self:center;background:#fff;color:#3b2430;border:2px solid var(--line);border-radius:16px;padding:10px 14px;font-weight:800;font-size:15px;text-decoration:none;min-height:44px}
 .read.lil{background:linear-gradient(180deg,#c3abff,#9f7ff5);color:#fff;box-shadow:0 10px 20px -10px #8c6bf0}
 .verses .note{font-family:Nunito,sans-serif;font-size:.55em;color:var(--soft);vertical-align:.25em;margin-inline-end:.4em}
 .verses b{font-weight:700}
@@ -347,7 +339,7 @@ function render(){
   const nav=`<div class="card full dnav ${past()?'past':''}"><button class="dn" data-goto="${keyOf(prev)}" aria-label="Previous day">‹</button>
     <span class="dl"><b>${past()?esc2(nice):'Today'}</b><small>${past()?'You can check or uncheck anything for this day':esc2(nice)}</small></span>
     ${past()?`<button class="dn" data-goto="${keyOf(new Date(vd.getTime()+864e5))}" aria-label="Next day">›</button><button class="dtoday" data-goto="today">Back to today</button>`:'<span class="dn ghost"></span>'}</div>`;
-  document.getElementById('app').innerHTML=nav+(past()?'':(window.yachyCalCard?window.yachyCalCard():'')+(window.yachySurpriseCard?window.yachySurpriseCard():''))+
+  document.getElementById('app').innerHTML=nav+(past()?'':(window.yachySurpriseCard?window.yachySurpriseCard():''))+
     taskCard('wake',d)+taskCard('negelWash',d)+taskCard('up',d)+taskCard('creamAm',d)+
     `<div class="card med ${davenN===3?'on':''}" style="--tint:${TINT.daven}"><div class="top"><span class="art">${ART.daven}</span><span class="grow"><h2>Daven</h2><span class="s">${davenN===3?'All done!':davenN+' of 3'}</span></span></div>
       <div class="chips">${DAVEN.map(([k,l])=>`<button class="chip ${d.daven[k]?'on':''}" data-daven="${k}" aria-pressed="${!!d.daven[k]}"><span class="tick">${CHECK}</span>${l}</button>`).join('')}</div></div>`+
@@ -824,7 +816,7 @@ function unlock(){
   $('acct').innerHTML='Signed in as <span id="acctE"></span> · <button id="gOut">Sign out</button>';
   $('acctE').textContent=(session&&session.user&&session.user.email)||'';
   $('gOut').onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to sign out';return}signOut()};
-  if(!started){started=true;check();pull(true);loadCal()}
+  if(!started){started=true;check();pull(true)}
   setTimeout(loadGifts,1200);
 }
 async function signOut(){
@@ -886,7 +878,7 @@ async function pull(all){
   const [a,b]=await Promise.all([pullDays(all),pullState()]);
   if(a||b)API.render();
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session){if(dirty)push();if(sdirty)pushState();pull(false);loadCal();loadGifts()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session){if(dirty)push();if(sdirty)pushState();pull(false);loadGifts()}});
 addEventListener('online',()=>{if(!session)return;if(dirty)push();if(sdirty)pushState()});
 
 /* service worker */
@@ -934,52 +926,8 @@ window.yachyRemindCard=()=>`<div class="card full remind ${state==='on'?'on':''}
   <span class="grow"><h2>Reminders</h2><span class="s">${err||MSG[state]}</span></span>
   ${state==='on'?'<span class="ron"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#b79cff"/><path d="M6.5 12.5l3.5 3.5 7.5-8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>On</span>'
    :state==='off'||state==='busy'?`<button class="rbtn" data-remind="1" ${state==='busy'?'disabled':''}>Turn on reminders</button>`:''}</div>`;
-/* ---- Today calendar: Jewish calendar (Hebcal) + Google Calendar/Tasks through the reminder Worker ---- */
 const WORKER='https://yachy-reminders.devmanner.workers.dev';
-let cal={heb:[],g:null,gErr:false};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function loadHebcal(){
-  const k=API.key(),ck='yachy-hebcal-'+k;
-  try{const c=JSON.parse(localStorage.getItem(ck));if(c){cal.heb=c;return}}catch(e){}
-  try{
-    const r=await fetch(`https://www.hebcal.com/hebcal?v=1&cfg=json&maj=on&min=on&mod=on&nx=on&mf=on&ss=on&c=on&s=on&geo=geoname&geonameid=5110302&start=${k}&end=${k}`);
-    if(!r.ok)return;const j=await r.json();
-    cal.heb=(j.items||[]).filter(i=>String(i.date).slice(0,10)===k).map(i=>({t:i.title,h:i.hebrew||'',c:i.category||'',time:i.date&&i.date.length>10?new Date(i.date).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}).toLowerCase():''}));
-    try{for(const x of Object.keys(localStorage))if(x.startsWith('yachy-hebcal-'))localStorage.removeItem(x);localStorage.setItem(ck,JSON.stringify(cal.heb))}catch(e){}
-  }catch(e){}
-}
-async function loadGoogle(){
-  if(!session)return;
-  try{
-    const r=await fetch(WORKER+'/calendar/today',{headers:{Authorization:'Bearer '+session.access_token}});
-    if(!r.ok)throw 0;cal.g=await r.json();cal.gErr=false;
-  }catch(e){cal.gErr=true}
-}
-document.getElementById('app').addEventListener('click',async e=>{
-  const b=e.target.closest('[data-gconn]');if(!b||!session)return;
-  b.disabled=true;b.textContent='Opening Google…';
-  try{const r=await fetch(WORKER+'/google/connect',{method:'POST',headers:{Authorization:'Bearer '+session.access_token}});const j=await r.json();if(j.url&&/^https:\/\/accounts\.google\.com\//.test(j.url)){location.href=j.url;return}}catch(err){}
-  b.disabled=false;b.textContent='Try again';
-});
-async function loadCal(){await Promise.all([loadHebcal(),loadGoogle()]);API.render()}
-const fmtT=s=>new Date(s).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}).toLowerCase();
-const CAL_ART='<svg viewBox="0 0 64 64"><rect x="8" y="12" width="48" height="44" rx="10" fill="#ff8a7a"/><rect x="8" y="24" width="48" height="32" rx="0" fill="#fff"/><rect x="8" y="46" width="48" height="10" rx="0" fill="#fff"/><path d="M8 50a10 10 0 0 0 10 6h28a10 10 0 0 0 10-6" fill="#fff"/><rect x="18" y="6" width="6" height="14" rx="3" fill="#7a3b1c"/><rect x="40" y="6" width="6" height="14" rx="3" fill="#7a3b1c"/><circle cx="22" cy="34" r="3" fill="#ffc53d"/><circle cx="32" cy="34" r="3" fill="#4aa8ff"/><circle cx="42" cy="34" r="3" fill="#b79cff"/><circle cx="22" cy="44" r="3" fill="#ff8fb1"/><circle cx="32" cy="44" r="3" fill="#ffc53d"/></svg>';
-window.yachyCalCard=()=>{
-  const rows=[];
-  for(const h of cal.heb){
-    const kind=h.c==='candles'?'Candles':h.c==='havdalah'?'Havdalah':h.c==='parashat'?'Parsha':h.c==='roshchodesh'?'Rosh Chodesh':'Yom tov';
-    const title=h.c==='candles'?'Candle lighting':h.c==='havdalah'?'Havdalah':h.t;
-    rows.push(`<li class="ev jd"><span class="tm">${esc(h.time||kind)}</span><span><b>${esc(title)}</b>${h.h&&h.c!=='candles'&&h.c!=='havdalah'?` <span class="he" lang="he" dir="rtl">${esc(h.h)}</span>`:''}</span></li>`);
-  }
-  const g=cal.g;
-  if(g&&g.connected){
-    for(const e of g.events||[])rows.push(`<li class="ev"><span class="tm" style="--c:${/^#[0-9a-f]{3,8}$/i.test(e.color||'')?e.color:'#4aa8ff'}">${e.allDay?'All day':esc(fmtT(e.start))}</span><span><b>${esc(e.title||'Busy')}</b>${e.calendar?` <small>${esc(e.calendar)}</small>`:''}</span></li>`);
-    for(const t of g.tasks||[])rows.push(`<li class="ev td"><span class="tm">Task</span><span><b>${esc(t.title||'')}</b>${t.overdue?' <small>overdue</small>':''}</span></li>`);
-  }
-  const empty=!rows.length?'<li class="ev"><span class="tm">Today</span><span>Nothing on the calendar. Enjoy your day!</span></li>':'';
-  const connect=g&&g.connected===false?'<button class="gconn" data-gconn="1">Connect Google Calendar</button>':'';
-  return `<div class="card full calc" style="--tint:light-dark(#ffe3dd,#4a2622)"><div class="top"><span class="art">${CAL_ART}</span><span class="grow"><h2>Today's calendar</h2><span class="s">Events, tasks and Jewish dates for today</span></span>${connect}</div><ul class="evs">${rows.join('')}${empty}</ul></div>`;
-};
 
 /* ---- surprises from Joel's dashboard ---- */
 let PREVIEW=null;try{const m=location.hash.match(/^#preview=(.+)$/);if(m)PREVIEW=JSON.parse(decodeURIComponent(m[1]))}catch(e){}
